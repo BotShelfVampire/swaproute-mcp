@@ -1,0 +1,13 @@
+# Smithery configuration for SwapRoute MCP (stdio transport).
+# Smithery stopped its hosting/proxy on 2026-10-31 and remains a public directory;
+# this file documents how to start the server and needs no configuration or secrets.
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    description: SwapRoute MCP needs no configuration, API keys or private keys.
+    properties: {}
+    additionalProperties: false
+  commandFunction: |-
+    (config) => ({ command: 'node', args: ['src/mcp-server.js'] })
+  exampleConfig: {}

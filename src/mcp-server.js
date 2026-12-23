@@ -30,7 +30,7 @@ export function createServer() {
 
   server.registerTool("list_supported_chains", {
     title: "List supported chains",
-    description: `List ${BRAND} chains, routers, integrator fee settings, fee recipients and fee-collection requirements (KYC / API key / recipient setup).`,
+    description: `List ${BRAND} supported chains (EVM, Solana, TON, Sui), routers including LI.FI, integrator fee settings, fee recipients and fee-collection requirements (KYC / API key / recipient setup).`,
     inputSchema: {},
   }, async () => ok({
     brand: BRAND, version: VERSION,
@@ -42,7 +42,7 @@ export function createServer() {
 
   server.registerTool("get_swap_quote", {
     title: "Get swap quote",
-    description: "Get live swap quotes across verified DEX aggregators with the official integrator fee embedded. Read-only; nothing is signed or sent.",
+    description: "Get live same-chain or cross-chain swap quotes via LI.FI and other verified DEX aggregators, with the official integrator fee embedded and disclosed. Read-only; nothing is signed or sent, and no private keys are needed.",
     inputSchema: swapShape,
   }, async (args) => {
     try { return ok(stripInternal(await getSwapQuote(args))); } catch (e) { return fail(e); }
@@ -50,7 +50,7 @@ export function createServer() {
 
   server.registerTool("build_unsigned_swap_tx", {
     title: "Build unsigned swap",
-    description: "Build a non-custodial unsigned swap payload (EVM transaction, Solana serialized transaction, TON internal message, or CoW EIP-712 order) for the caller's own wallet to sign and broadcast.",
+    description: "Build a non-custodial unsigned swap payload (EVM transaction, Solana serialized transaction, TON internal message, or CoW EIP-712 order, including LI.FI cross-chain swaps) for the caller's own wallet to review, sign and broadcast. This server never signs, holds keys, or broadcasts.",
     inputSchema: swapShape,
   }, async (args) => {
     try { return ok(await buildUnsignedSwapTx(args)); } catch (e) { return fail(e); }

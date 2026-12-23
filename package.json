@@ -1,9 +1,19 @@
 {
   "name": "swaproute-mcp",
+  "mcpName": "io.github.BotShelfVampire/swaproute-mcp",
   "version": "0.1.0",
-  "description": "Non-custodial multi-chain swap quotes and unsigned swap payloads for AI agents, with an official integrator/partner fee routed to a configured fee recipient.",
+  "description": "Non-custodial LI.FI cross-chain swap MCP: quotes + unsigned tx, no private keys. EVM Solana TON Sui",
   "type": "module",
   "license": "MIT",
+  "author": "SwapRoute Contributors",
+  "homepage": "https://botshelfvampire.github.io/swaproute-mcp/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BotShelfVampire/swaproute-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/BotShelfVampire/swaproute-mcp/issues"
+  },
   "bin": {
     "swaproute": "src/cli.js",
     "swaproute-mcp": "src/mcp-server.js"
@@ -19,15 +29,43 @@
   },
   "files": [
     "src",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "server.json",
+    "smithery.yaml",
+    "glama.json"
   ],
   "keywords": [
     "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "lifi",
+    "li.fi",
     "swap",
+    "token-swap",
+    "crypto-swap",
+    "cross-chain",
+    "cross-chain-swap",
+    "bridge",
+    "unsigned-transaction",
+    "non-custodial",
+    "zero-custody",
+    "no-private-key",
     "dex",
-    "aggregator",
+    "dex-aggregator",
+    "swap-quote",
+    "solana",
+    "ethereum",
+    "base",
+    "arbitrum",
+    "ton",
+    "sui",
+    "claude",
+    "claude-desktop",
+    "cursor",
+    "codex",
     "ai-agent",
-    "non-custodial"
+    "defi"
   ],
   "dependencies": {
     "@cetusprotocol/aggregator-sdk": "^1.8.4",

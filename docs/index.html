@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SwapRoute MCP — Non-custodial multi-chain swaps for AI agents</title>
-<meta name="description" content="SwapRoute: non-custodial multi-chain swap MCP server and CLI across 10 chains. Live quotes and unsigned swap payloads for AI agents.">
+<title>SwapRoute MCP — Non-custodial LI.FI cross-chain swap MCP server (unsigned transactions)</title>
+<meta name="description" content="SwapRoute: non-custodial LI.FI cross-chain swap MCP server and CLI. Live swap quotes and unsigned transactions, no private keys. EVM, Solana, TON and Sui.">
+<link rel="canonical" href="https://botshelfvampire.github.io/swaproute-mcp/">
+<meta property="og:title" content="SwapRoute MCP — Non-custodial LI.FI cross-chain swap MCP server">
+<meta property="og:description" content="Live swap quotes and unsigned transactions for AI agents. No private keys, no custody. EVM, Solana, TON and Sui.">
+<meta property="og:url" content="https://botshelfvampire.github.io/swaproute-mcp/">
+<meta property="og:type" content="website">
 <style>
   :root { --bg:#0b0d12; --panel:#131722; --line:#232a3a; --text:#e6e9f0; --muted:#9aa3b5; --accent:#6ea8fe; --code:#0f1320; }
   * { box-sizing: border-box; }
@@ -32,14 +37,15 @@
 <main>
   <header>
     <h1>Swap<span>Route</span> MCP</h1>
-    <p class="lead">Non-custodial multi-chain swap quotes and unsigned swap payloads for AI agents. MCP server and CLI across 10 chains.</p>
+    <p class="lead">Non-custodial LI.FI cross-chain swap MCP server and CLI: live swap quotes and unsigned transactions for AI agents, with no private keys. EVM, Solana, TON and Sui (10 chains).</p>
     <ul class="tags">
-      <li>10 chains</li><li>Non-custodial</li><li>No API keys</li><li>MCP stdio</li><li>CLI</li><li>MIT</li>
+      <li>10 chains</li><li>LI.FI cross-chain</li><li>Unsigned transactions</li><li>Non-custodial</li><li>No API keys</li><li>MCP stdio</li><li>CLI</li><li>MIT</li>
     </ul>
   </header>
 
-  <h2>What it does</h2>
-  <p>SwapRoute asks public DEX aggregator APIs for live quotes, compares them, and returns an <strong>unsigned</strong> transaction or order. The user's own wallet signs and broadcasts. SwapRoute never holds private keys or funds. Quotes embed the aggregator's official integrator fee (default 25 bps = 0.25%, configurable from 10 to 50 bps).</p>
+  <h2>Non-custodial cross-chain swaps with unsigned transactions</h2>
+  <p>SwapRoute asks public DEX aggregator APIs for live quotes, compares them, and returns an <strong>unsigned</strong> transaction or order. The user's own wallet signs and broadcasts. SwapRoute never holds private keys or funds. It works with Claude Desktop, Claude Code, Cursor, Codex and any stdio MCP client.</p>
+  <p>SwapRoute is an independent open-source project and is not affiliated with or endorsed by LI.FI or any other aggregator. Quotes embed the aggregator's official integrator fee (default 25 bps = 0.25%, configurable from 10 to 50 bps).</p>
 
   <h2>Quick start</h2>
   <p>Run the CLI straight from GitHub (requires Node.js 20 or newer):</p>
@@ -63,8 +69,8 @@ npx -p github:BotShelfVampire/swaproute-mcp swaproute build-tx --chain solana --
     <thead><tr><th>Tool</th><th>Description</th></tr></thead>
     <tbody>
       <tr><td><code>list_supported_chains</code></td><td>Chains, routers, fee settings, fee recipients, and KYC / API key / recipient setup requirements.</td></tr>
-      <tr><td><code>get_swap_quote</code></td><td>Live quotes with the integrator fee embedded, best quote first. Read-only.</td></tr>
-      <tr><td><code>build_unsigned_swap_tx</code></td><td>Unsigned swap payload for the user's own wallet to sign and broadcast.</td></tr>
+      <tr><td><code>get_swap_quote</code></td><td>Live same-chain and cross-chain swap quotes via LI.FI and other DEX aggregators, integrator fee embedded and disclosed, best quote first. Read-only.</td></tr>
+      <tr><td><code>build_unsigned_swap_tx</code></td><td>Unsigned swap transaction for the user's own wallet to review, sign and broadcast. The server never signs or holds keys.</td></tr>
     </tbody>
   </table>
   <p>Common arguments: <code>chain</code>, <code>from</code>, <code>to</code>, <code>amount</code> (or <code>amountRaw</code>), <code>feeBps</code>, <code>slippageBps</code>, <code>sender</code>, <code>recipient</code>, <code>router</code>, <code>includeOptIn</code>.</p>

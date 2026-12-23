@@ -1,8 +1,15 @@
-# SwapRoute MCP
+# SwapRoute MCP — Non-custodial LI.FI cross-chain swap MCP server (unsigned transactions)
 
-Non-custodial multi-chain swap quotes and unsigned swap payloads for AI agents, exposed as an [MCP](https://modelcontextprotocol.io) server and a CLI. Supports 10 chains: Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Solana, TON and Sui.
+**SwapRoute** is a **non-custodial cross-chain swap MCP server and CLI** for AI agents. It gets live swap quotes from **LI.FI** and other public DEX aggregators and returns an **unsigned transaction** that the user's own wallet reviews, signs and broadcasts. No private keys, no seed phrases, no custody: the server never signs or sends anything.
 
-SwapRoute asks public DEX aggregator APIs for live quotes, embeds the aggregator's official integrator/partner fee (default **25 bps = 0.25%**, configurable from 10 to 50 bps), and returns an **unsigned** transaction or order. The caller's own wallet signs and broadcasts. SwapRoute never holds keys or funds.
+Works with Claude Desktop, Claude Code, Cursor, Codex and any MCP client that supports stdio servers. Covers 10 chains across **EVM, Solana, TON and Sui**: Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Solana, TON and Sui.
+
+- **Non-custodial by design**: quotes and unsigned payloads only (EVM transaction, Solana serialized transaction, TON internal message, Sui TransactionKind, CoW EIP-712 order)
+- **LI.FI cross-chain swaps and bridges** on EVM and Solana via distributionFees (no integrator registration, no API key)
+- **Transparent integrator fee**: default **25 bps = 0.25%** (configurable from 10 to 50 bps), embedded in the quote and checked against the live API response
+- **One MCP server, one CLI**, installable with npx straight from GitHub
+
+SwapRoute is an independent open-source project and is not affiliated with or endorsed by LI.FI or any other aggregator.
 
 ## Quick start
 
@@ -45,9 +52,9 @@ From a local checkout:
 
 | Tool | Description |
 | --- | --- |
-| `list_supported_chains` | Chains, routers, fee settings, fee recipients, and KYC / API key / recipient setup requirements |
-| `get_swap_quote` | Live quotes with the integrator fee embedded, best quote first |
-| `build_unsigned_swap_tx` | Unsigned swap payload for the user's own wallet to sign |
+| `list_supported_chains` | Supported chains (EVM, Solana, TON, Sui), routers including LI.FI, fee settings, fee recipients, and KYC / API key / recipient setup requirements |
+| `get_swap_quote` | Live same-chain and cross-chain swap quotes via LI.FI and other DEX aggregators, integrator fee embedded and disclosed, best quote first. Read-only |
+| `build_unsigned_swap_tx` | Builds an **unsigned** swap transaction for the user's own wallet to review and sign. The server never signs, holds keys, or broadcasts |
 
 Common arguments: `chain`, `from`, `to`, `amount` (or `amountRaw`), `feeBps`, `slippageBps`, `sender`, `recipient`, `router`, `includeOptIn`.
 
@@ -152,6 +159,13 @@ Optional donations to public receive-only addresses:
 | Sui | `0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557` |
 
 Voluntary, unconditional donation to open-source public goods. Not an investment, loan, or purchase. No tokens, no equity, no returns, no refund, no guaranteed roadmap, and no ongoing maintenance or support obligation.
+
+## Registry metadata
+
+- Official MCP Registry name: `io.github.BotShelfVampire/swaproute-mcp` (`server.json`, `mcpName` in `package.json`)
+- Smithery configuration: `smithery.yaml`
+- Glama ownership claim: `glama.json`
+- Directory listing checklist and copy-paste commands: [`docs/DISTRIBUTION_CHECKLIST.md`](docs/DISTRIBUTION_CHECKLIST.md)
 
 ## License
 

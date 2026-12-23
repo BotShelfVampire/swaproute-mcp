@@ -134,26 +134,38 @@ test("LIVE KyberSwap: extraFee echoes feeReceiver and fee is embedded in unsigne
   assert.equal(t.unsignedSwap.feeRecipientInCalldata, true);
 });
 
-test("LIVE LI.FI distributionFees on EVM: Distributions entry names the EVM recipient, no integrator/API key", async () => {
-  const q = stripInternal(await withRetry(() => getSwapQuote({ chain: "ethereum", from: "USDC", to: "WETH", amount: "1000", router: "lifi", sender: EVM_SENDER })));
+test("LIVE LI.FI distributionFees on EVM: Distributions entry names the EVM recipient, no integrator/API key (HTTP 429 rate limit => skipped)", async (t) => {
+  let q, built;
+  try {
+    q = stripInternal(await withRetry(() => getSwapQuote({ chain: "ethereum", from: "USDC", to: "WETH", amount: "1000", router: "lifi", sender: EVM_SENDER })));
+    built = await withRetry(() => buildUnsignedSwapTx({ chain: "ethereum", from: "USDC", to: "WETH", amount: "1000", router: "lifi", sender: EVM_SENDER }));
+  } catch (e) {
+    if (/429/.test(String(e.message))) { t.skip("LI.FI keyless API returned HTTP 429 (rate limited); EVM distributionFees not verified in this run"); return; }
+    throw e;
+  }
   const ev = q.best.fee.responseEvidence.distributions;
   assert.equal(q.best.fee.verifiedInResponse, true);
   assert.equal(ev.recipients[0].walletAddress.toLowerCase(), FEE_RECIPIENTS.evm.toLowerCase());
   assert.equal(ev.percentage, "0.0025");
-  const t = await withRetry(() => buildUnsignedSwapTx({ chain: "ethereum", from: "USDC", to: "WETH", amount: "1000", router: "lifi", sender: EVM_SENDER }));
-  assert.equal(t.unsignedSwap.feeRecipientInCalldata, true);
+  assert.equal(built.unsignedSwap.feeRecipientInCalldata, true);
 });
 
-test("LIVE LI.FI distributionFees on Solana: Distributions entry names the SOL recipient, unsigned serialized tx returned", async () => {
-  const q = stripInternal(await withRetry(() => getSwapQuote({ chain: "solana", from: "SOL", to: "USDC", amount: "1" })));
+test("LIVE LI.FI distributionFees on Solana: Distributions entry names the SOL recipient, unsigned serialized tx returned (HTTP 429 rate limit => skipped)", async (t) => {
+  let q, built;
+  try {
+    q = stripInternal(await withRetry(() => getSwapQuote({ chain: "solana", from: "SOL", to: "USDC", amount: "1" })));
+    built = await withRetry(() => buildUnsignedSwapTx({ chain: "solana", from: "SOL", to: "USDC", amount: "1", sender: SOL_SENDER }));
+  } catch (e) {
+    if (/429/.test(String(e.message))) { t.skip("LI.FI keyless API returned HTTP 429 (rate limited); Solana distributionFees not verified in this run"); return; }
+    throw e;
+  }
   assert.equal(q.best.router, "lifi");
   const ev = q.best.fee.responseEvidence.distributions;
   assert.equal(q.best.fee.verifiedInResponse, true);
   assert.equal(ev.recipients[0].walletAddress, FEE_RECIPIENTS.solana);
   assert.ok(BigInt(q.best.amountOutRaw) > 0n);
-  const t = await withRetry(() => buildUnsignedSwapTx({ chain: "solana", from: "SOL", to: "USDC", amount: "1", sender: SOL_SENDER }));
-  assert.equal(t.unsignedSwap.type, "solana_versioned_transaction");
-  assert.ok(t.unsignedSwap.transaction.serializedBase64.length > 100);
+  assert.equal(built.unsignedSwap.type, "solana_versioned_transaction");
+  assert.ok(built.unsignedSwap.transaction.serializedBase64.length > 100);
 });
 
 test("LIVE CoW (opt-in): quote echoes appData partnerFee with recipient (HTTP 429 rate limit => skipped)", async (t) => {
@@ -267,5 +279,78 @@ test("MCP stdio: initialize, tools/list, tools/call", async () => {
     assert.equal(err.result.isError, true);
   } finally {
     c.p.kill();
+  }
+});
+
+// ---- MCP registry / directory metadata ----
+const readJson = (f) => JSON.parse(readFileSync(path.join(ROOT, f), "utf8"));
+const REGISTRY_NAME = "io.github.BotShelfVampire/swaproute-mcp";
+const PAGES_URL = "https://botshelfvampire.github.io/swaproute-mcp/";
+
+test("package.json: official MCP registry metadata (mcpName, description <= 100, repo/homepage/bugs)", () => {
+  const p = readJson("package.json");
+  assert.equal(p.name, "swaproute-mcp");
+  assert.equal(p.mcpName, REGISTRY_NAME);
+  assert.match(p.mcpName, /^[a-zA-Z0-9.-]+\/[a-zA-Z0-9._-]+$/);
+  assert.ok(p.mcpName.startsWith("io.github.BotShelfVampire/"));
+  assert.ok(p.description.length <= 100, `description length ${p.description.length}`);
+  for (const kw of ["li.fi", "cross-chain swap", "non-custodial", "unsigned", "mcp"]) assert.ok(p.description.toLowerCase().includes(kw), kw);
+  assert.equal(p.homepage, PAGES_URL);
+  assert.equal(p.repository.url, "git+https://github.com/BotShelfVampire/swaproute-mcp.git");
+  assert.equal(p.bugs.url, "https://github.com/BotShelfVampire/swaproute-mcp/issues");
+  for (const kw of ["mcp", "mcp-server", "model-context-protocol", "lifi", "cross-chain", "unsigned-transaction", "non-custodial", "solana"]) assert.ok(p.keywords.includes(kw), kw);
+  assert.equal(p.bin["swaproute-mcp"], "src/mcp-server.js");
+});
+
+test("server.json: valid JSON, conforms to official MCP registry schema, consistent with package.json", async () => {
+  const s = readJson("server.json");
+  const p = readJson("package.json");
+  const schema = readJson("test/fixtures/mcp-server.schema.2025-12-11.json");
+  const { default: Ajv } = await import("ajv");
+  const { default: addFormats } = await import("ajv-formats");
+  const ajv = new Ajv({ strict: false, allErrors: true });
+  addFormats(ajv);
+  const validate = ajv.compile(schema);
+  assert.ok(validate(s), JSON.stringify(validate.errors));
+  assert.equal(s.name, REGISTRY_NAME);
+  assert.equal(s.name, p.mcpName);
+  assert.ok(s.description.length >= 1 && s.description.length <= 100);
+  assert.equal(s.version, p.version);
+  assert.equal(s.websiteUrl, PAGES_URL);
+  assert.equal(s.repository.url, "https://github.com/BotShelfVampire/swaproute-mcp");
+  assert.equal(s.repository.source, "github");
+  assert.equal(s.packages.length, 1);
+  const pkg = s.packages[0];
+  assert.equal(pkg.registryType, "npm");
+  assert.equal(pkg.identifier, p.name);
+  assert.equal(pkg.version, p.version);
+  assert.doesNotMatch(pkg.version, /[\^~*x]|latest/);
+  assert.equal(pkg.transport.type, "stdio");
+});
+
+test("smithery.yaml: stdio start command pointing at the MCP server, no secrets", async () => {
+  const { stdout } = await run("python3", ["-c", "import yaml,json,sys;print(json.dumps(yaml.safe_load(open(sys.argv[1]))))", path.join(ROOT, "smithery.yaml")]);
+  const y = JSON.parse(stdout);
+  assert.equal(y.startCommand.type, "stdio");
+  assert.equal(y.startCommand.configSchema.type, "object");
+  assert.deepEqual(y.startCommand.configSchema.properties, {});
+  assert.match(y.startCommand.commandFunction, /src\/mcp-server\.js/);
+  assert.deepEqual(Object.keys(y.startCommand.configSchema.properties), []);
+  assert.doesNotMatch(JSON.stringify(y), /isSecret|password|token/i);
+});
+
+test("glama.json: maintainers claim for BotShelfVampire", () => {
+  const g = readJson("glama.json");
+  assert.equal(g.$schema, "https://glama.ai/mcp/schemas/server.json");
+  assert.deepEqual(g.maintainers, ["BotShelfVampire"]);
+});
+
+test("branding: no owner handles, old account name, or social links in tracked files", async () => {
+  const { stdout } = await run("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: ROOT });
+  const bad = new RegExp(["getbot" + "shelf", "dag" + "ram", "you" + "tube", "you" + "tu\.be", "twit" + "ter", "x" + "\.com\/", "insta" + "gram", "tik" + "tok", "threads" + "\.net", "t" + "\.me\/", "tele" + "gram"].join("|") , "i");
+  for (const f of stdout.split("\n").filter(Boolean)) {
+    if (f === "package-lock.json") continue;
+    const txt = readFileSync(path.join(ROOT, f), "utf8");
+    assert.doesNotMatch(txt, bad, f);
   }
 });
