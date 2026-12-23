@@ -178,10 +178,10 @@ test("LIVE CoW (opt-in): quote echoes appData partnerFee with recipient (HTTP 42
   assert.equal(b.unsignedSwap.type, "cow_eip712_order");
 });
 
-test("LIVE STON.fi (TON): v1 route pinned, referral encoded in unsigned message body", async () => {
+test("LIVE STON.fi (TON): DEX v2 route by default, 0.25% referral encoded in unsigned message body", async () => {
   const q = stripInternal(await getSwapQuote({ chain: "ton", from: "TON", to: "USDT", amount: "1" }));
-  assert.equal(q.best.fee.responseEvidence.routerMajorVersion, 1);
-  assert.equal(q.best.fee.effectiveBps, 10);
+  assert.equal(q.best.fee.responseEvidence.routerMajorVersion, 2);
+  assert.equal(q.best.fee.effectiveBps, 25);
   const t = await buildUnsignedSwapTx({ chain: "ton", from: "TON", to: "USDT", amount: "1", sender: TON_SENDER });
   assert.equal(t.unsignedSwap.type, "ton_internal_message");
   assert.equal(t.unsignedSwap.feeRecipientInBody, true);

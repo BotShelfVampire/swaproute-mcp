@@ -130,6 +130,75 @@ async function quoteViaRoutes(req, buildTx) {
   throw lastErr || new Error("LI.FI: could not build a transaction for any route");
 }
 
+
+// Solana -> EVM via Relay depository: the Solana transaction only carries a deposit id; the destination EVM
+// recipient lives off-chain with the solver. Unless the recipient's 20 bytes are present in the transaction
+// (static keys, instruction data, or a referenced lookup table), delivery to the user cannot be verified.
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function b58encode(buf) {
+  let n = BigInt("0x" + (buf.toString("hex") || "0"));
+  let s = "";
+  while (n > 0n) { s = B58[Number(n % 58n)] + s; n /= 58n; }
+  for (const b of buf) { if (b === 0) s = "1" + s; else break; }
+  return s;
+}
+function readCompact(buf, i) {
+  let v = 0, shift = 0;
+  for (;;) { const b = buf[i++]; v |= (b & 0x7f) << shift; if (!(b & 0x80)) break; shift += 7; }
+  return [v, i];
+}
+export function parseSolanaMessage(raw) {
+  let i = 0;
+  let nsig; [nsig, i] = readCompact(raw, i); i += 64 * nsig;
+  let version = "legacy";
+  if (raw[i] & 0x80) { version = raw[i] & 0x7f; i += 1; }
+  i += 3;
+  let nkeys; [nkeys, i] = readCompact(raw, i);
+  const keys = [];
+  for (let k = 0; k < nkeys; k++) { keys.push(raw.subarray(i, i + 32)); i += 32; }
+  i += 32; // blockhash
+  let nix; [nix, i] = readCompact(raw, i);
+  for (let k = 0; k < nix; k++) {
+    i += 1;
+    let na; [na, i] = readCompact(raw, i); i += na;
+    let dl; [dl, i] = readCompact(raw, i); i += dl;
+  }
+  const luts = [];
+  if (version !== "legacy" && i < raw.length) {
+    let nl; [nl, i] = readCompact(raw, i);
+    for (let k = 0; k < nl; k++) {
+      const key = b58encode(raw.subarray(i, i + 32)); i += 32;
+      let nw; [nw, i] = readCompact(raw, i); const w = Array.from(raw.subarray(i, i + nw)); i += nw;
+      let nr; [nr, i] = readCompact(raw, i); const r = Array.from(raw.subarray(i, i + nr)); i += nr;
+      luts.push({ key, indexes: [...w, ...r] });
+    }
+  }
+  return { keys, luts };
+}
+async function lookupTableEntries(tableKey, indexes) {
+  const res = await fetch("https://api.mainnet-beta.solana.com", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getAccountInfo", params: [tableKey, { encoding: "base64" }] }),
+  });
+  const j = await res.json();
+  const data = j?.result?.value?.data?.[0];
+  if (!data) throw new Error("lookup table unavailable");
+  const buf = Buffer.from(data, "base64");
+  return indexes.map((ix) => buf.subarray(56 + 32 * ix, 56 + 32 * (ix + 1)));
+}
+export async function solanaTxContainsEvmRecipient(serializedBase64, evmRecipient) {
+  const needle = Buffer.from(evmRecipient.replace(/^0x/, "").toLowerCase(), "hex");
+  if (needle.length !== 20) return false;
+  const raw = Buffer.from(serializedBase64, "base64");
+  if (raw.includes(needle)) return true;
+  const msg = parseSolanaMessage(raw);
+  for (const lut of msg.luts) {
+    const entries = await lookupTableEntries(lut.key, lut.indexes);
+    if (entries.some((e) => e.includes(needle))) return true;
+  }
+  return false;
+}
+
 export const lifi = {
   id: "lifi",
   name: "LI.FI (distributionFees)",
@@ -188,6 +257,15 @@ export const lifi = {
     const tx = q.transactionRequest;
     if (CHAINS[req.chain].family === "solana") {
       if (!tx?.data) throw new Error("LI.FI: quote has no Solana transaction");
+      const destChain = req.toChain || req.chain;
+      if (CHAINS[destChain].family === "evm") {
+        const expected = req.recipient;
+        let found = false;
+        try { found = !!expected && await solanaTxContainsEvmRecipient(tx.data, expected); } catch { found = false; }
+        if (!found) {
+          throw new Error("LI.FI route " + (q.tool || "") + " (" + req.chain + " -> " + destChain + ") does not encode the destination EVM recipient " + (expected || "") + " in the Solana transaction (e.g. Relay depository deposits carry only an order id), so delivery to the recipient cannot be verified. Refusing to build this transaction.");
+        }
+      }
       return {
         httpStatus,
         type: "solana_versioned_transaction",

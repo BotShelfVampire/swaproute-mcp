@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SHY3kSMcBRqBxS9gXEa+imLa3gxbIAuPcPB38IiMGYU='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zcjcAFnnhuZTmro6cbs1mbKBN1CbHeMMPwg4g8TKmfU='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SwapRoute MCP — Non-custodial LI.FI cross-chain swap MCP server (unsigned transactions)</title>
@@ -151,6 +151,8 @@ npx -p github:BotShelfVampire/swaproute-mcp swaproute build-tx --chain solana --
 <script>(function () {
   var E = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
   var FEE = { evm: "0xa22BbF67c85264e2606E133315858f9567DEfF8D", solana: "27f9r4obVczWnFMiUxq34jMN5eve5CuNTWYhY7EyCQsR" };
+  // Non-fee placeholder recipients for quote-only requests (burn-style addresses, not SwapRoute fee recipients).
+  var PLACEHOLDER = { evm: "0x000000000000000000000000000000000000dEaD", solana: "1nc1nerator11111111111111111111111111111111" };
   var CHAINS = {
     ethereum: { key: "1", family: "evm", tokens: { ETH: [E, 18], WETH: ["0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", 18], USDC: ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", 6], USDT: ["0xdAC17F958D2ee523a2206206994597C13D831ec7", 6] } },
     base: { key: "8453", family: "evm", tokens: { ETH: [E, 18], WETH: ["0x4200000000000000000000000000000000000006", 18], USDC: ["0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", 6] } },
@@ -199,6 +201,9 @@ npx -p github:BotShelfVampire/swaproute-mcp swaproute build-tx --chain solana --
       fromChain: p.fc.key, toChain: p.tc.key, fromToken: p.fromTok[0], toToken: p.toTok[0],
       fromAmount: p.amountRaw, fromAddress: p.fee
     });
+    // Quote only: no wallet is connected, so pin the output recipient to a non-fee placeholder.
+    // Without toAddress, LI.FI defaults the recipient to fromAddress (the fee recipient).
+    qs.set("toAddress", p.placeholder);
     qs.set("distributionFees[0][receiver]", p.fee);
     qs.set("distributionFees[0][percentage]", "0.0025");
     var r = await fetch("https://li.quest/v1/quote?" + qs.toString(), { headers: { accept: "application/json" } });
@@ -206,7 +211,7 @@ npx -p github:BotShelfVampire/swaproute-mcp swaproute build-tx --chain solana --
     if (r.status !== 429) { var e = await r.json().catch(function () { return {}; }); throw new Error("LI.FI quote failed (HTTP " + r.status + "): " + (e.message || "")); }
     var body = {
       fromChainId: p.fc.key === "SOL" ? "SOL" : Number(p.fc.key), toChainId: p.tc.key === "SOL" ? "SOL" : Number(p.tc.key),
-      fromTokenAddress: p.fromTok[0], toTokenAddress: p.toTok[0], fromAmount: p.amountRaw, fromAddress: p.fee,
+      fromTokenAddress: p.fromTok[0], toTokenAddress: p.toTok[0], fromAmount: p.amountRaw, fromAddress: p.fee, toAddress: p.placeholder,
       options: { order: "RECOMMENDED", distributionFees: [{ receiver: p.fee, percentage: 0.0025 }] }
     };
     var r2 = await fetch("https://li.quest/v1/advanced/routes", { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(body) });
@@ -229,7 +234,7 @@ npx -p github:BotShelfVampire/swaproute-mcp swaproute build-tx --chain solana --
       if (fcn === tcn && fts === tts) throw new Error("Choose different tokens for a same-chain swap.");
       if (fcn !== tcn && fc.family !== tc.family) { /* cross-family allowed: recipient needed only for building */ }
       var amount = $("qw-amt").value;
-      var p = { fc: fc, tc: tc, fromTok: fromTok, toTok: toTok, amountRaw: toBase(amount, fromTok[1]), fee: FEE[fc.family] };
+      var p = { fc: fc, tc: tc, fromTok: fromTok, toTok: toTok, amountRaw: toBase(amount, fromTok[1]), fee: FEE[fc.family], placeholder: PLACEHOLDER[tc.family] };
       btn.disabled = true; status("Requesting live quote from LI.FI...");
       var q = await fetchQuote(p);
       var est = q.estimate || {};

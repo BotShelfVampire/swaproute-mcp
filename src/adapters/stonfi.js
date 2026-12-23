@@ -65,22 +65,30 @@ export const stonfi = {
   family: "ton",
   fee: {
     mechanism: "referral_address + referral_fee_bps on /v1/swap/simulate; referralAddress on SDK swap builders",
-    payout: "DEX v1: paid directly to referral_address in the swap (fixed 0.1%). DEX v2: accrued in a Vault, withdrawn later by the owner (costs TON gas).",
+    payout: "Default DEX v2: the requested referral bps (0.25% by default) accrues in a Vault owned by referral_address and is withdrawn later by that owner (withdrawal can be triggered by anyone, funds go to the owner). Legacy DEX v1 (stonV1Only): paid directly in the swap, fixed 0.1%.",
     kyc: false, apiKey: false, registration: false, recipientPrefundOrInit: false,
     directToRecipient: "v1 only",
   },
   supports(chain) { return chain === "ton"; },
 
   async quote(req) {
-    const v1Only = req.stonV1Only !== false; // default: pin DEX v1 for direct referral payout
+    // Default: restrict routing to DEX v2, where referral_fee_bps is honored (verified live: 25 bps reduces the
+    // output by 0.25% versus 0 bps on the same v2 pool). DEX v1 pays a fixed 0.1% referral regardless of the
+    // requested bps. v2 referral fees accrue in a Vault owned by the referral address and are withdrawn later.
+    // stonV1Only: true keeps the legacy v1 route (direct payout, fixed 0.1%).
+    const v1Only = req.stonV1Only === true;
     const params = {
       offerAddress: req.from.address, askAddress: req.to.address,
       offerUnits: req.amountRaw, slippageTolerance: String((req.slippageBps ?? 100) / 10000),
     };
     if (v1Only) params.dexV2 = false;
+    else params.dexVersion = [2];
     if (req.feeBps > 0) { params.referralAddress = req.feeRecipient; params.referralFeeBps = req.feeBps; }
     const sim = await api.simulateSwap(params);
     const major = sim.router?.majorVersion;
+    if (!v1Only && req.feeBps > 0 && major !== 2) {
+      throw new Error("STON.fi: no DEX v2 route (router version " + major + "); refusing a route that would not collect the disclosed " + req.feeBps + " bps referral fee");
+    }
     const effectiveBps = major === 1 && req.feeBps > 0 ? 10 : req.feeBps; // v1 referral is fixed at 0.1%
     return {
       router: "stonfi",
@@ -95,7 +103,7 @@ export const stonfi = {
         chargedIn: "input token",
         amountRaw: null,
         verifiedInResponse: null,
-        responseEvidence: { routerMajorVersion: major, routerAddress: sim.routerAddress, poolFeeUnits: sim.feeUnits, poolFeePercent: sim.feePercent, dexV2Pinned: v1Only ? false : "default" },
+        responseEvidence: { routerMajorVersion: major, routerAddress: sim.routerAddress, poolFeeUnits: sim.feeUnits, poolFeePercent: sim.feePercent, dexVersionRestrictedTo: v1Only ? 1 : 2 },
         payoutMode: major === 1 ? "direct (DEX v1)" : "vault accrual (DEX v2) - requires later withdrawal by the recipient",
       },
       gasEstimate: sim.gasParams ?? null,

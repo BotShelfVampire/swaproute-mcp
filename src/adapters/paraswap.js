@@ -15,7 +15,7 @@ export const paraswap = {
   family: "evm",
   fee: {
     mechanism: "partnerAddress + partnerFeeBps on /prices and /transactions",
-    payout: "on-chain at settlement, to partnerAddress",
+    payout: "on-chain at settlement, paid directly to partnerAddress (isDirectFeeTransfer: true). Velora Market keeps 15% of the partner fee, so the recipient receives about 85% of the 0.25%.",
     kyc: false, apiKey: false, registration: false, recipientPrefundOrInit: false,
     directToRecipient: true,
   },
@@ -68,7 +68,9 @@ export const paraswap = {
       slippage,
       partner: APP_ID,
     };
-    if (req.feeBps > 0) { body.partnerAddress = req.feeRecipient; body.partnerFeeBps = String(req.feeBps); }
+    // isDirectFeeTransfer pays the partner fee to partnerAddress inside the swap instead of accruing it in
+    // Velora's AugustusFeeVault for a later claim (verified by eth_simulateV1 on Base).
+    if (req.feeBps > 0) { body.partnerAddress = req.feeRecipient; body.partnerFeeBps = String(req.feeBps); body.isDirectFeeTransfer = true; }
     if (req.recipient) body.receiver = req.recipient;
     const { status, json } = await httpJson(`${BASE}/transactions/${c.chainId}?ignoreChecks=true`, { method: "POST", body });
     const minOut = (BigInt(quote.amountOutRaw) * BigInt(10000 - slippage)) / 10000n;
