@@ -1,0 +1,11 @@
+# SwapRoute public-goods funding (optional, voluntary donations only)
+# TODO: add a custom funding URL once a public donation page exists.
+custom: []
+
+# Public receive-only wallet addresses (verify the network before sending):
+# EVM (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche): 0xa22BbF67c85264e2606E133315858f9567DEfF8D
+# Solana (SOL): 27f9r4obVczWnFMiUxq34jMN5eve5CuNTWYhY7EyCQsR
+# Bitcoin (BTC): bc1qundf3kjswctgmhz9k2tdggmu4xgx60hsjrxap4
+# USDT (TRC-20 / TRON): TQTtLjSknfuu9Esd2bzYTgXMkNJH8FKWdg
+# TON: UQBimKw2uQPOZYXFYHNL6pcT3NwtUiBKrsQCPayIhPoArNlV
+# Sui (SUI): 0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557

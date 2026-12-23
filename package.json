@@ -1,0 +1,40 @@
+{
+  "name": "swaproute-mcp",
+  "version": "0.1.0",
+  "description": "Non-custodial multi-chain swap quotes and unsigned swap payloads for AI agents, with an official integrator/partner fee routed to a configured fee recipient.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "swaproute": "src/cli.js",
+    "swaproute-mcp": "src/mcp-server.js"
+  },
+  "main": "src/router.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "mcp": "node src/mcp-server.js",
+    "cli": "node src/cli.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "keywords": [
+    "mcp",
+    "swap",
+    "dex",
+    "aggregator",
+    "ai-agent",
+    "non-custodial"
+  ],
+  "dependencies": {
+    "@cetusprotocol/aggregator-sdk": "^1.8.4",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@ston-fi/api": "^0.35.0",
+    "@ston-fi/sdk": "^3.0.1",
+    "@ton/core": "^0.63.1",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwapRoute MCP — Non-custodial multi-chain swaps for AI agents</title>
+<meta name="description" content="SwapRoute: non-custodial multi-chain swap MCP server and CLI across 10 chains. Live quotes and unsigned swap payloads for AI agents.">
+<style>
+  :root { --bg:#0b0d12; --panel:#131722; --line:#232a3a; --text:#e6e9f0; --muted:#9aa3b5; --accent:#6ea8fe; --code:#0f1320; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 48px 20px 64px; }
+  header { padding: 24px 0 8px; }
+  h1 { font-size: 2.4rem; margin: 0 0 8px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  h2 { font-size: 1.3rem; margin: 40px 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  p.lead { color: var(--muted); font-size: 1.1rem; margin-top: 0; }
+  .tags { display:flex; flex-wrap:wrap; gap:8px; margin: 16px 0 0; padding:0; list-style:none; }
+  .tags li { border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:4px 12px; font-size:.85rem; color:var(--muted); }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .9rem; }
+  tr:last-child td { border-bottom: 0; }
+  .note { background: var(--panel); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 6px; color: var(--muted); }
+  footer { margin-top: 48px; color: var(--muted); font-size: .9rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Swap<span>Route</span> MCP</h1>
+    <p class="lead">Non-custodial multi-chain swap quotes and unsigned swap payloads for AI agents. MCP server and CLI across 10 chains.</p>
+    <ul class="tags">
+      <li>10 chains</li><li>Non-custodial</li><li>No API keys</li><li>MCP stdio</li><li>CLI</li><li>MIT</li>
+    </ul>
+  </header>
+
+  <h2>What it does</h2>
+  <p>SwapRoute asks public DEX aggregator APIs for live quotes, compares them, and returns an <strong>unsigned</strong> transaction or order. The user's own wallet signs and broadcasts. SwapRoute never holds private keys or funds. Quotes embed the aggregator's official integrator fee (default 25 bps = 0.25%, configurable from 10 to 50 bps).</p>
+
+  <h2>Quick start</h2>
+  <p>Run the CLI straight from GitHub (requires Node.js 20 or newer):</p>
+  <pre><code>npx github:getbotshelf/swaproute-mcp chains
+npx -p github:getbotshelf/swaproute-mcp swaproute quote --chain ethereum --from USDC --to WETH --amount 1000
+npx -p github:getbotshelf/swaproute-mcp swaproute build-tx --chain solana --from SOL --to USDC --amount 1 --sender &lt;your-solana-address&gt;</code></pre>
+
+  <h2>MCP client configuration</h2>
+  <p>Claude Desktop (<code>claude_desktop_config.json</code>), Cursor, or any MCP client that supports stdio servers:</p>
+  <pre><code>{
+  "mcpServers": {
+    "swaproute": {
+      "command": "npx",
+      "args": ["-y", "-p", "github:getbotshelf/swaproute-mcp", "swaproute-mcp"]
+    }
+  }
+}</code></pre>
+
+  <h2>MCP tools</h2>
+  <table>
+    <thead><tr><th>Tool</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>list_supported_chains</code></td><td>Chains, routers, fee settings, fee recipients, and KYC / API key / recipient setup requirements.</td></tr>
+      <tr><td><code>get_swap_quote</code></td><td>Live quotes with the integrator fee embedded, best quote first. Read-only.</td></tr>
+      <tr><td><code>build_unsigned_swap_tx</code></td><td>Unsigned swap payload for the user's own wallet to sign and broadcast.</td></tr>
+    </tbody>
+  </table>
+  <p>Common arguments: <code>chain</code>, <code>from</code>, <code>to</code>, <code>amount</code> (or <code>amountRaw</code>), <code>feeBps</code>, <code>slippageBps</code>, <code>sender</code>, <code>recipient</code>, <code>router</code>, <code>includeOptIn</code>.</p>
+
+  <h2>Supported chains and protocols</h2>
+  <table>
+    <thead><tr><th>Chain</th><th>Protocols</th><th>Unsigned payload</th></tr></thead>
+    <tbody>
+      <tr><td>Ethereum</td><td>ParaSwap (Velora), KyberSwap, LI.FI, CoW Swap (opt-in)</td><td>EVM transaction / EIP-712 order</td></tr>
+      <tr><td>Base</td><td>ParaSwap (Velora), KyberSwap, LI.FI, CoW Swap (opt-in)</td><td>EVM transaction / EIP-712 order</td></tr>
+      <tr><td>Arbitrum</td><td>ParaSwap (Velora), KyberSwap, LI.FI, CoW Swap (opt-in)</td><td>EVM transaction / EIP-712 order</td></tr>
+      <tr><td>Optimism</td><td>ParaSwap (Velora), KyberSwap, LI.FI</td><td>EVM transaction</td></tr>
+      <tr><td>Polygon</td><td>ParaSwap (Velora), KyberSwap, LI.FI</td><td>EVM transaction</td></tr>
+      <tr><td>BNB Chain</td><td>ParaSwap (Velora), KyberSwap, LI.FI</td><td>EVM transaction</td></tr>
+      <tr><td>Avalanche</td><td>ParaSwap (Velora), KyberSwap, LI.FI</td><td>EVM transaction</td></tr>
+      <tr><td>Solana</td><td>LI.FI, Jupiter (opt-in, quote only)</td><td>Serialized Solana transaction</td></tr>
+      <tr><td>TON</td><td>STON.fi</td><td>TON internal message</td></tr>
+      <tr><td>Sui</td><td>Cetus Aggregator V3</td><td>Sui TransactionKind</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Disclaimer</h2>
+  <p class="note">SwapRoute is software, not a broker or custodian. Quotes are estimates from third-party APIs and can change before execution. Review every unsigned payload before signing. Nothing here is financial advice.</p>
+  <p class="note">Voluntary, unconditional donation to open-source public goods. Not an investment, loan, or purchase. No tokens, no equity, no returns, no refund, no guaranteed roadmap, and no ongoing maintenance or support obligation.</p>
+
+  <h2>Support (optional donations)</h2>
+  <p>Public receive-only addresses. Check the network before sending.</p>
+  <table>
+    <thead><tr><th>Network</th><th>Address</th></tr></thead>
+    <tbody>
+      <tr><td>EVM (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche)</td><td><code>0xa22BbF67c85264e2606E133315858f9567DEfF8D</code></td></tr>
+      <tr><td>Solana (SOL)</td><td><code>27f9r4obVczWnFMiUxq34jMN5eve5CuNTWYhY7EyCQsR</code></td></tr>
+      <tr><td>Bitcoin (BTC)</td><td><code>bc1qundf3kjswctgmhz9k2tdggmu4xgx60hsjrxap4</code></td></tr>
+      <tr><td>USDT (TRC-20 / TRON)</td><td><code>TQTtLjSknfuu9Esd2bzYTgXMkNJH8FKWdg</code></td></tr>
+      <tr><td>TON</td><td><code>UQBimKw2uQPOZYXFYHNL6pcT3NwtUiBKrsQCPayIhPoArNlV</code></td></tr>
+      <tr><td>Sui (SUI)</td><td><code>0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557</code></td></tr>
+    </tbody>
+  </table>
+
+  <footer>SwapRoute Contributors · MIT License</footer>
+</main>
+</body>
+</html>
