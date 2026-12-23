@@ -2,6 +2,8 @@
 
 Official site: [SwapRoute](https://botshelfvampire.github.io/)
 
+Browser tools: [large swaps](https://botshelfvampire.github.io/large-swap/), [small swaps](https://botshelfvampire.github.io/small-swap/), [X Money cash planner](https://botshelfvampire.github.io/xmoney/) (compares keeping dollars in X Money with a live SwapRoute quote; X Money is for eligible US users only).
+
 **SwapRoute** is a **non-custodial cross-chain swap MCP server and CLI** for AI agents. It gets live swap quotes from **LI.FI** and other public DEX aggregators and returns an **unsigned transaction** that the user's own wallet reviews, signs and broadcasts. No private keys, no seed phrases, no custody: the server never signs or sends anything.
 
 Works with Claude Desktop, Claude Code, Cursor, Codex and any MCP client that supports stdio servers. Covers 10 chains across **EVM, Solana, TON and Sui**: Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Solana, TON and Sui.
