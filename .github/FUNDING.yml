@@ -1,6 +1,6 @@
 # SwapRoute public-goods funding (optional, voluntary donations only)
-# TODO: add a custom funding URL once a public donation page exists.
-custom: []
+# Donation page with receive-only addresses and QR codes:
+custom: ["https://botshelfvampire.github.io/donate/"]
 
 # Public receive-only wallet addresses (verify the network before sending):
 # EVM (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche): 0xa22BbF67c85264e2606E133315858f9567DEfF8D
