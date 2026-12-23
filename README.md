@@ -211,6 +211,12 @@ Voluntary, unconditional donation to open-source public goods. Not an investment
 - Glama ownership claim: `glama.json`
 - Directory listing checklist and copy-paste commands: [`docs/DISTRIBUTION_CHECKLIST.md`](docs/DISTRIBUTION_CHECKLIST.md)
 
+## Glama listing
+
+[![SwapRoute MCP on Glama](https://glama.ai/mcp/servers/BotShelfVampire/swaproute-mcp/badges/score.svg)](https://glama.ai/mcp/servers/BotShelfVampire/swaproute-mcp)
+
+Browse the tools, check the quality score, and try the server online with MCP Inspector on the [Glama listing](https://glama.ai/mcp/servers/BotShelfVampire/swaproute-mcp).
+
 ## License
 
 MIT
