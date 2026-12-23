@@ -1,0 +1,105 @@
+{
+  "chain": "sui",
+  "toChain": "sui",
+  "crossChain": false,
+  "from": {
+    "symbol": "SUI",
+    "address": "0x2::sui::SUI",
+    "decimals": 9,
+    "chain": "sui"
+  },
+  "to": {
+    "symbol": "USDC",
+    "address": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+    "decimals": 6,
+    "chain": "sui"
+  },
+  "feeBps": 25,
+  "feePercent": 0.25,
+  "feeRecipient": "0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557",
+  "best": {
+    "router": "cetus",
+    "amountIn": "1",
+    "amountInRaw": "1000000000",
+    "amountOut": "0.558821",
+    "amountOutRaw": "558821",
+    "amountOutMinRaw": null,
+    "fee": {
+      "bps": 25,
+      "recipient": "0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557",
+      "chargedIn": "output coin",
+      "amountRaw": "1400",
+      "verifiedInResponse": true,
+      "responseEvidence": {
+        "overlayFee": "1400",
+        "amountOutNet": "558821",
+        "amountOutWithoutOverlay": "560221",
+        "paths": 2,
+        "sdk": "@cetusprotocol/aggregator-sdk@1.8.4 (V3)"
+      }
+    }
+  },
+  "quotes": [
+    {
+      "router": "cetus",
+      "amountIn": "1",
+      "amountInRaw": "1000000000",
+      "amountOut": "0.558821",
+      "amountOutRaw": "558821",
+      "amountOutMinRaw": null,
+      "fee": {
+        "bps": 25,
+        "recipient": "0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557",
+        "chargedIn": "output coin",
+        "amountRaw": "1400",
+        "verifiedInResponse": true,
+        "responseEvidence": {
+          "overlayFee": "1400",
+          "amountOutNet": "558821",
+          "amountOutWithoutOverlay": "560221",
+          "paths": 2,
+          "sdk": "@cetusprotocol/aggregator-sdk@1.8.4 (V3)"
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "nonCustodial": true,
+  "selectedRouter": "cetus",
+  "selectedQuote": {
+    "router": "cetus",
+    "amountIn": "1",
+    "amountInRaw": "1000000000",
+    "amountOut": "0.558821",
+    "amountOutRaw": "558821",
+    "amountOutMinRaw": null,
+    "fee": {
+      "bps": 25,
+      "recipient": "0x711ec17bc04d82d6b9da72922647c71772973de42a84c9c89ebf6f08fa582557",
+      "chargedIn": "output coin",
+      "amountRaw": "1400",
+      "verifiedInResponse": true,
+      "responseEvidence": {
+        "overlayFee": "1400",
+        "amountOutNet": "558821",
+        "amountOutWithoutOverlay": "560221",
+        "paths": 2,
+        "sdk": "@cetusprotocol/aggregator-sdk@1.8.4 (V3)"
+      }
+    }
+  },
+  "unsignedSwap": {
+    "type": "sui_transaction_kind",
+    "unsigned": true,
+    "transaction": {
+      "transactionKindBase64": "ABcAJSRjZWM2Mzc5Yy0wY2NjLTQ0ZjctOTdlOS00NjZhZWE0OTM1N2QACP//////////AAgAypo7AAAAAAAI5YYIAAAAAAAACIgTAAAAAAAAAATECQAAACBxHsF7wE2C1rnacpImR8cXcpc95CqEyciev28I+lglVwEB/iVhSle1l5z6N/xPnSabCq4WuiVxi4L3Lc/nsSPkVgdZWUoCAAAAAAEBAfzHdEk9ssRcefaI+I0oAjo+fZjk7p9Iu/XHmQ9lFXeuDONnAAAAAAAAAQHxlNmxvK2XLkWn3WfdSbPuHjNXoApQhQxSzVG7RQ4TtBfCZQAAAAAAAAEBKOSZ3/XoZKLq/kdiaaT1A18cFvM42nvhixA0mavycc7t8jIAAAAAAAEBAfDEDWeweAAOGAMjNMMyXEe57J89muQSi+gg1UZj0U477/IyAAAAAAABAQE101sOWxd1k9jDqAFGJIVXL8MIYebOlqVa9txHMHCSeO7yMgAAAAAAAAABAQAI//////////8ACAiNCAAAAAAAAQED2yUbpQmo1dh3e2M4g2CCM12T7svdCaEeGQoc/1HDUlGmOhgAAAAAAAEBDIn9AyC0BjEcBfHtjEZWtKt+0UmZqZLMbIeML61AUUAeOz4YAAAAAAEAAQEACP//////////AQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgEAAAAAAAAAAAEAa5LsiMZmlJ+DBZQCyu3BPEUUsc8v1TNfDyS6vhezD0+zcWsdAAAAACAFca+8Mk7+4iCa/NvMBBldhNQU9XOztejdI/6KK/cGugAIAMqaOwAAAAAGAgABARYAAP/UBYr31vbWbDNZMMztjJHjjslD4jkiMq7ifoEn5oTpBnJvdXRlchNuZXdfc3dhcF9jb250ZXh0X3YzAgcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgNzdWkDU1VJAAfbo0Zy4wywZbH5Pjq1Uxh2j9b+9mwVlCyffLhG4vkA5wR1c2RjBFVTREMACAEAAAEBAAECAAEDAAEEAAMAAAAAAQUAAQYAAA5gtfUOtMPdI97DDee1T77vTeKoT8ZOQwIwWi+PVYAoCWFmdGVybWF0aARzd2FwAwcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgNzdWkDU1VJAAddSzAlBmRcN/8TO5jEtQpa4UhBZZc41tcz1Z0NIXqTvwRjb2luBENPSU4AB1u1SzqdMOiQ7KgJiDLS1JJ6vUfUZsc77XLQ3FJRZgsuBWFmX2xwBUFGX0xQAAoCAQABBwABCAABCQABCgABCwABDAABDQABDgABDwAATnxLpDb4/Vs8a7UUiAzNEcUQnIPEW14Dc5S5QgTbu4AHYmx1ZWZpbgRzd2FwAgddSzAlBmRcN/8TO5jEtQpa4UhBZZc41tcz1Z0NIXqTvwRjb2luBENPSU4AB9ujRnLjDLBlsfk+OrVTGHaP1v72bBWULJ98uEbi+QDnBHVzZGMEVVNEQwAGAgEAARAAAREAARIAARMAARQAAP/UBYr31vbWbDNZMMztjJHjjslD4jkiMq7ifoEn5oTpBnJvdXRlcg9jb25maXJtX3N3YXBfdjMBB9ujRnLjDLBlsfk+OrVTGHaP1v72bBWULJ98uEbi+QDnBHVzZGMEVVNEQwABAgEAAwEVAAECBAA=",
+      "sender": "0x000000000000000000000000000000000000000000000000000000000000dead"
+    },
+    "amountOutRaw": "558821",
+    "overlayFeeRaw": "1400",
+    "feeRecipientInPayload": true,
+    "note": "TransactionKind bytes: set them on a Transaction (Transaction.fromKind), let the wallet add gas, then sign and execute."
+  },
+  "sender": "0x000000000000000000000000000000000000000000000000000000000000dead",
+  "custodyNote": "SwapRoute never holds keys or funds. Sign and broadcast this payload with your own wallet."
+}

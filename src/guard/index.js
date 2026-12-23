@@ -43,7 +43,7 @@ export async function guardBuiltSwap(req, routerId, built) {
   } else if (routerId === "kyberswap") res = checkKyberTx(built.transaction, built.approval?.spender, base);
   else if (routerId === "paraswap") res = checkParaswapTx(built.transaction, built.approval?.spender, base);
   else if (routerId === "cowswap") res = checkCowOrder(built.order, base);
-  else if (routerId === "cetus") res = checkCetusKind(built.transaction.transactionKindBase64, base);
+  else if (routerId === "cetus") res = await checkCetusKind(built.transaction.transactionKindBase64, base);
   else if (routerId === "stonfi") res = checkStonfiMessage(built.message, { ...base, fromNative: req.from.address === "EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c" || req.from.symbol === "TON" });
   else res = { ok: false, why: "no-verifier" };
   return res;
