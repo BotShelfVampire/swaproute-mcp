@@ -2,7 +2,7 @@
 
 Official site: [SwapRoute](https://botshelfvampire.github.io/)
 
-Browser tools: [large swaps](https://botshelfvampire.github.io/large-swap/), [small swaps](https://botshelfvampire.github.io/small-swap/), [X Money cash planner](https://botshelfvampire.github.io/xmoney/) (compares keeping dollars in X Money with a live SwapRoute quote; X Money is for eligible US users only).
+Browser tools: [large swaps](https://botshelfvampire.github.io/large-swap/), [small swaps](https://botshelfvampire.github.io/small-swap/), [X Money cash planner](https://botshelfvampire.github.io/xmoney/) (compares keeping dollars in X Money with a live SwapRoute quote; X Money is for eligible US users only). [SwapRoute Pay](https://botshelfvampire.github.io/pay/) creates stablecoin payment links; the payer pays USDC or USDT from their own wallet with direct transfers and no token approval, and a 0.25% fee goes to the SwapRoute fee address.
 
 **SwapRoute** is a **non-custodial cross-chain swap MCP server and CLI** for AI agents. It gets live swap quotes from **LI.FI** and other public DEX aggregators and returns an **unsigned transaction** that the user's own wallet reviews, signs and broadcasts. No private keys, no seed phrases, no custody: the server never signs or sends anything.
 
