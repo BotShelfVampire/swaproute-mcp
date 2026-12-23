@@ -233,6 +233,9 @@ Voluntary, unconditional donation to open-source public goods. Not an investment
 
 Browse the tools, check the quality score, and try the server online with MCP Inspector on the [Glama listing](https://glama.ai/mcp/servers/BotShelfVampire/swaproute-mcp).
 
+
+Optional support: [donate](https://botshelfvampire.github.io/donate/) (receive-only addresses on 10 networks). To put the SwapRoute swap on a site, app or Telegram mini app, see the [embed guide](https://botshelfvampire.github.io/embed-guide/).
+
 ## License
 
 MIT
