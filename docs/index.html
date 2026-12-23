@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zcjcAFnnhuZTmro6cbs1mbKBN1CbHeMMPwg4g8TKmfU='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zcjcAFnnhuZTmro6cbs1mbKBN1CbHeMMPwg4g8TKmfU='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SwapRoute MCP — Non-custodial LI.FI cross-chain swap MCP server (unsigned transactions)</title>
@@ -147,6 +147,14 @@ npx -p github:BotShelfVampire/swaproute-mcp swaproute build-tx --chain solana --
   </table>
 
   <footer>SwapRoute Contributors · MIT License</footer>
+
+  <!-- SwapRoute swap panel (embedded from /embed/, same site). Fee 0.25% is fixed inside the embed. -->
+  <section id="swaproute-swap">
+    <h2>Swap tokens with SwapRoute</h2>
+    <p>Non-custodial: the swap is built unsigned and signed in your own wallet. SwapRoute never holds your funds or keys. The fee is 0.25%, shown before you confirm.</p>
+    <iframe src="/embed/?lang=en" width="100%" height="760" style="border:0;display:block;max-width:520px;margin:0 auto" title="SwapRoute swap" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    <p><a href="https://botshelfvampire.github.io/embed/" target="_blank" rel="noopener noreferrer">Open the SwapRoute swap in its own page</a> &middot; <a href="https://botshelfvampire.github.io/pairs/">Swap pairs</a></p>
+  </section>
 </main>
 <script>(function () {
   var E = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
