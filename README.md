@@ -15,6 +15,20 @@ Works with Claude Desktop, Claude Code, Cursor, Codex and any MCP client that su
 
 SwapRoute is an independent open-source project and is not affiliated with or endorsed by LI.FI or any other aggregator.
 
+## Fees by route (measured 2026-12-23)
+
+SwapRoute's own fee is **0.25%** (25 bps). The total platform fee depends on the router:
+
+| Route | SwapRoute fee | Other platform fee | Total platform fee |
+| --- | --- | --- | --- |
+| Same-chain quote via KyberSwap or ParaSwap (`--router kyberswap` / `--router paraswap`) | 0.25% | none found | **0.25%**, plus DEX pool fees and price impact inside the rate, plus gas |
+| Same-chain quote via LI.FI | 0.25% | LI.FI fixed fee 0.25% | **0.50%**, plus pool fees, price impact and gas |
+| Cross-chain quote (LI.FI only in this MCP) | 0.25% | LI.FI fixed fee 0.25% | **0.50%**, plus bridge costs, price impact and gas |
+
+Measured same-chain, Arbitrum 1000 USDC to WETH: KyberSwap 0.656826573081355605 WETH, ParaSwap 0.656651846480945708 WETH, LI.FI 0.655196052525921279 WETH.
+
+Browser pages with the same 0.25% SwapRoute fee: [same-chain swaps via KyberSwap](https://botshelfvampire.github.io/same-chain/) and [cross-chain swaps via Across](https://botshelfvampire.github.io/cross-chain/) (Across adds its own bridge fee, about 0.26% total for USDC in samples). Full breakdown: [SwapRoute fees](https://botshelfvampire.github.io/fees/), machine-readable [fees.json](https://botshelfvampire.github.io/fees.json).
+
 ## Quick start
 
 ```bash
