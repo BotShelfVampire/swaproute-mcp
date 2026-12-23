@@ -9,6 +9,7 @@ import { cowswap } from "./adapters/cow.js";
 import { stonfi } from "./adapters/stonfi.js";
 import { jupiter } from "./adapters/jupiter.js";
 import { cetus } from "./adapters/cetus.js";
+import { guardBuiltSwap } from "./guard/index.js";
 
 export const ADAPTERS = { paraswap, kyberswap, lifi, cowswap, stonfi, jupiter, cetus };
 
@@ -172,7 +173,10 @@ export async function buildUnsignedSwapTx(input) {
     if (adapter.quoteOnly) continue;
     try {
       const q = await adapter.quote(req);
-      built = await adapter.build(req, q);
+      const candidate = await adapter.build(req, q);
+      const guard = await guardBuiltSwap(req, id, candidate);
+      if (!guard.ok) throw new Error(id + ": unsigned transaction refused by the drain guard (" + guard.why + "); it could move more than the entered amount or pay someone other than the recipient");
+      built = { ...candidate, drainGuard: "passed" };
       used = q;
       break;
     } catch (e) { lastErr = e; }

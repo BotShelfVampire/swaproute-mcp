@@ -135,7 +135,7 @@ async function quoteViaRoutes(req, buildTx) {
 // recipient lives off-chain with the solver. Unless the recipient's 20 bytes are present in the transaction
 // (static keys, instruction data, or a referenced lookup table), delivery to the user cannot be verified.
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-function b58encode(buf) {
+export function b58encode(buf) {
   let n = BigInt("0x" + (buf.toString("hex") || "0"));
   let s = "";
   while (n > 0n) { s = B58[Number(n % 58n)] + s; n /= 58n; }
