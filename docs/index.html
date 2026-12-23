@@ -43,9 +43,9 @@
 
   <h2>Quick start</h2>
   <p>Run the CLI straight from GitHub (requires Node.js 20 or newer):</p>
-  <pre><code>npx github:getbotshelf/swaproute-mcp chains
-npx -p github:getbotshelf/swaproute-mcp swaproute quote --chain ethereum --from USDC --to WETH --amount 1000
-npx -p github:getbotshelf/swaproute-mcp swaproute build-tx --chain solana --from SOL --to USDC --amount 1 --sender &lt;your-solana-address&gt;</code></pre>
+  <pre><code>npx github:BotShelfVampire/swaproute-mcp chains
+npx -p github:BotShelfVampire/swaproute-mcp swaproute quote --chain ethereum --from USDC --to WETH --amount 1000
+npx -p github:BotShelfVampire/swaproute-mcp swaproute build-tx --chain solana --from SOL --to USDC --amount 1 --sender &lt;your-solana-address&gt;</code></pre>
 
   <h2>MCP client configuration</h2>
   <p>Claude Desktop (<code>claude_desktop_config.json</code>), Cursor, or any MCP client that supports stdio servers:</p>
@@ -53,7 +53,7 @@ npx -p github:getbotshelf/swaproute-mcp swaproute build-tx --chain solana --from
   "mcpServers": {
     "swaproute": {
       "command": "npx",
-      "args": ["-y", "-p", "github:getbotshelf/swaproute-mcp", "swaproute-mcp"]
+      "args": ["-y", "-p", "github:BotShelfVampire/swaproute-mcp", "swaproute-mcp"]
     }
   }
 }</code></pre>

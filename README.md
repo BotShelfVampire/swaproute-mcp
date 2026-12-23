@@ -7,8 +7,8 @@ SwapRoute asks public DEX aggregator APIs for live quotes, embeds the aggregator
 ## Quick start
 
 ```bash
-npx github:getbotshelf/swaproute-mcp chains
-npx -p github:getbotshelf/swaproute-mcp swaproute quote --chain ethereum --from USDC --to WETH --amount 1000
+npx github:BotShelfVampire/swaproute-mcp chains
+npx -p github:BotShelfVampire/swaproute-mcp swaproute quote --chain ethereum --from USDC --to WETH --amount 1000
 ```
 
 Requires Node.js 20 or newer.
@@ -22,7 +22,7 @@ Claude Desktop (`claude_desktop_config.json`), Cursor, or any MCP client that su
   "mcpServers": {
     "swaproute": {
       "command": "npx",
-      "args": ["-y", "-p", "github:getbotshelf/swaproute-mcp", "swaproute-mcp"]
+      "args": ["-y", "-p", "github:BotShelfVampire/swaproute-mcp", "swaproute-mcp"]
     }
   }
 }
@@ -54,7 +54,7 @@ Common arguments: `chain`, `from`, `to`, `amount` (or `amountRaw`), `feeBps`, `s
 ## Install from source
 
 ```bash
-git clone https://github.com/getbotshelf/swaproute-mcp.git
+git clone https://github.com/BotShelfVampire/swaproute-mcp.git
 cd swaproute-mcp
 npm install
 node src/cli.js chains
