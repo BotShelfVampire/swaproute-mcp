@@ -2,9 +2,9 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.BotShelfVampire/swaproute-mcp",
   "title": "SwapRoute MCP",
-  "description": "Non-custodial LI.FI cross-chain swap MCP: quotes, unsigned tx, status (4 tools). EVM Solana TON Sui",
+  "description": "Non-custodial crypto swap: quotes and unsigned tx you sign in your own wallet. No KYC.",
   "version": "0.1.0",
-  "websiteUrl": "https://botshelfvampire.github.io/swaproute-mcp/",
+  "websiteUrl": "https://botshelfvampire.github.io/",
   "repository": {
     "url": "https://github.com/BotShelfVampire/swaproute-mcp",
     "source": "github",
@@ -12,11 +12,9 @@
   },
   "packages": [
     {
-      "registryType": "npm",
-      "registryBaseUrl": "https://registry.npmjs.org",
-      "identifier": "swaproute-mcp",
-      "version": "0.1.0",
-      "runtimeHint": "npx",
+      "registryType": "mcpb",
+      "identifier": "https://github.com/BotShelfVampire/swaproute-mcp/releases/download/v0.1.0/swaproute-mcp.mcpb",
+      "fileSha256": "4774ec9cc010d3656dea9d6d7b1205de3a06b5c547a89a0935bff180fdae8d89",
       "transport": {
         "type": "stdio"
       }
