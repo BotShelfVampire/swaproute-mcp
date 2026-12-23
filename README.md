@@ -1,5 +1,7 @@
 # SwapRoute MCP — Non-custodial LI.FI cross-chain swap MCP server (unsigned transactions)
 
+Official site: [SwapRoute](https://botshelfvampire.github.io/)
+
 **SwapRoute** is a **non-custodial cross-chain swap MCP server and CLI** for AI agents. It gets live swap quotes from **LI.FI** and other public DEX aggregators and returns an **unsigned transaction** that the user's own wallet reviews, signs and broadcasts. No private keys, no seed phrases, no custody: the server never signs or sends anything.
 
 Works with Claude Desktop, Claude Code, Cursor, Codex and any MCP client that supports stdio servers. Covers 10 chains across **EVM, Solana, TON and Sui**: Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Solana, TON and Sui.
