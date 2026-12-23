@@ -1,4 +1,6 @@
 # SwapRoute MCP — Non-custodial LI.FI cross-chain swap MCP server (unsigned transactions)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-botshelfvampire-swaproute-mcp-a8f5fa05/badge.svg)](https://www.tensorblock.co/mcp/servers/github-botshelfvampire-swaproute-mcp-a8f5fa05)
+
 
 Official site: [SwapRoute](https://botshelfvampire.github.io/)
 
