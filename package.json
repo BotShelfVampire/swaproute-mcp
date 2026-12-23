@@ -2,7 +2,7 @@
   "name": "swaproute-mcp",
   "mcpName": "io.github.BotShelfVampire/swaproute-mcp",
   "version": "0.1.0",
-  "description": "Non-custodial LI.FI cross-chain swap MCP: quotes + unsigned tx, no private keys. EVM Solana TON Sui",
+  "description": "Non-custodial LI.FI cross-chain swap MCP: quotes, unsigned tx, status (4 tools). EVM Solana TON Sui",
   "type": "module",
   "license": "MIT",
   "author": "SwapRoute Contributors",

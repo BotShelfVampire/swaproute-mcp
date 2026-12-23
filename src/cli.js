@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SwapRoute CLI.
-import { listSupportedChains, getSwapQuote, buildUnsignedSwapTx, stripInternal } from "./router.js";
+import { listSupportedChains, getSwapQuote, buildUnsignedSwapTx, checkSwapStatus, stripInternal } from "./router.js";
 import { VERSION, FEE_BPS_DEFAULT } from "./config.js";
 import { pathToFileURL } from "node:url";
 import { realpathSync } from "node:fs";
@@ -20,8 +20,9 @@ const HELP = `SwapRoute ${VERSION} - non-custodial multi-chain swap quotes and u
 
 Usage:
   swaproute chains [--json]
-  swaproute quote --chain <chain> --from <token> --to <token> --amount <n> [--fee-bps 25] [--slippage-bps 50] [--sender <addr>] [--router <id>] [--include-opt-in] [--json]
-  swaproute build-tx --chain <chain> --from <token> --to <token> --amount <n> --sender <addr> [same options] [--json]
+  swaproute quote --chain <chain> --from <token> --to <token> --amount <n> [--to-chain <chain>] [--fee-bps 25] [--slippage-bps 50] [--sender <addr>] [--recipient <addr>] [--router <id>] [--include-opt-in] [--json]
+  swaproute build-tx --chain <chain> --from <token> --to <token> --amount <n> --sender <addr> [--to-chain <chain>] [same options] [--json]
+  swaproute status --tx <hash> [--from-chain <chain>] [--to-chain <chain>] [--json]
   swaproute mcp            Start the MCP stdio server
 
 Fee: official integrator fee, default ${FEE_BPS_DEFAULT} bps (allowed 10-50 bps). SwapRoute never holds keys or funds.
@@ -44,6 +45,7 @@ export function parseArgs(argv) {
 function toInput(a) {
   return {
     chain: a.chain, from: a.from, to: a.to,
+    toChain: a["to-chain"],
     amount: a.amount, amountRaw: a["amount-raw"],
     feeBps: a["fee-bps"], slippageBps: a["slippage-bps"],
     sender: a.sender, recipient: a.recipient, router: a.router,
@@ -63,13 +65,16 @@ function tipFooter() {
 
 function printQuote(q) {
   const lines = [];
-  lines.push(`Chain: ${q.chain}   ${q.from.symbol ?? q.from.address} -> ${q.to.symbol ?? q.to.address}`);
+  lines.push(q.crossChain
+    ? `Route: ${q.chain} ${q.from.symbol ?? q.from.address} -> ${q.toChain} ${q.to.symbol ?? q.to.address}  (cross-chain via LI.FI)`
+    : `Chain: ${q.chain}   ${q.from.symbol ?? q.from.address} -> ${q.to.symbol ?? q.to.address}`);
   lines.push(`Integrator fee: ${q.feeBps} bps (${q.feePercent}%)  recipient: ${q.feeRecipient ?? "none"}`);
   for (const x of q.quotes) {
     const mark = x.router === q.best.router ? "*" : " ";
     lines.push(`${mark} ${x.router.padEnd(10)} out ${x.amountOut ?? x.amountOutRaw}  fee verified in response: ${x.fee?.verifiedInResponse}`);
     if (x.fee?.warning) lines.push(`    note: ${x.fee.warning}`);
     if (x.fee?.payoutMode) lines.push(`    payout: ${x.fee.payoutMode}`);
+    if (q.crossChain && x.tool) lines.push(`    bridge/tool: ${x.tool}${x.executionDurationSec ? `  est. ${x.executionDurationSec}s` : ""}`);
   }
   for (const e of q.errors) lines.push(`  ${e.router.padEnd(10)} error: ${e.error}`);
   return lines.join("\n");
@@ -95,6 +100,12 @@ export async function main(argv = process.argv.slice(2), io = console) {
     if (cmd === "build-tx") {
       const b = await buildUnsignedSwapTx(toInput(a));
       io.log(json ? JSON.stringify(b, null, 2) : printQuote(b) + "\n\nSelected router: " + b.selectedRouter + "\n" + JSON.stringify(b.unsignedSwap, null, 2) + "\n" + tipFooter());
+      return 0;
+    }
+    if (cmd === "status") {
+      const st = await checkSwapStatus({ txHash: a.tx ?? a["tx-hash"], fromChain: a["from-chain"] ?? a.chain, toChain: a["to-chain"], bridge: a.bridge });
+      if (json) io.log(JSON.stringify(st, null, 2));
+      else io.log([`tx: ${st.txHash}`, `status: ${st.status}${st.substatus ? " / " + st.substatus : ""}`, st.substatusMessage ? `message: ${st.substatusMessage}` : null, st.tool ? `tool: ${st.tool}` : null, st.sending?.txLink ? `source: ${st.sending.txLink}` : null, st.receiving?.txLink ? `destination: ${st.receiving.txLink}` : null, st.explorerLink ? `explorer: ${st.explorerLink}` : null, st.hint ? `hint: ${st.hint}` : null].filter(Boolean).join(String.fromCharCode(10)));
       return 0;
     }
     if (cmd === "mcp") { await import("./mcp-server.js"); return 0; }

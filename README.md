@@ -55,8 +55,48 @@ From a local checkout:
 | `list_supported_chains` | Supported chains (EVM, Solana, TON, Sui), routers including LI.FI, fee settings, fee recipients, and KYC / API key / recipient setup requirements |
 | `get_swap_quote` | Live same-chain and cross-chain swap quotes via LI.FI and other DEX aggregators, integrator fee embedded and disclosed, best quote first. Read-only |
 | `build_unsigned_swap_tx` | Builds an **unsigned** swap transaction for the user's own wallet to review and sign. The server never signs, holds keys, or broadcasts |
+| `check_swap_status` | Read-only status of a broadcast swap or cross-chain bridge transfer (`PENDING`, `DONE`, `FAILED`, `NOT_FOUND`) from the public LI.FI status API. No API key |
 
-Common arguments: `chain`, `from`, `to`, `amount` (or `amountRaw`), `feeBps`, `slippageBps`, `sender`, `recipient`, `router`, `includeOptIn`.
+Common arguments: `chain`, optional `toChain` (cross-chain destination; omit for same-chain), `from`, `to`, `amount` (or `amountRaw`), `feeBps`, `slippageBps`, `sender`, `recipient`, `router`, `includeOptIn`.
+
+## Cross-chain swaps and bridges
+
+Set `toChain` to a different chain to get a LI.FI bridge (+ swap) route. Cross-chain routes work between the EVM chains (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche) and Solana, and always use LI.FI.
+
+- The output token `to` is resolved on `toChain` (for example `WETH` on Arbitrum is the Arbitrum WETH contract).
+- The 0.25% distribution fee (`distributionFees`) is collected on the **source** chain and paid to the source-chain fee recipient: the EVM address for EVM sources, the Solana address for Solana sources.
+- EVM to EVM: the destination receiver defaults to `sender`. EVM to Solana or Solana to EVM: `recipient` (an address on the destination chain) is required to build the unsigned transaction.
+- The unsigned transaction is signed on the source chain. After broadcasting, call `check_swap_status` with the source transaction hash to follow delivery.
+- If the keyless LI.FI `/quote` quota is exhausted (HTTP 429), SwapRoute falls back to the keyless `/advanced/routes` + `/advanced/stepTransaction` flow with the same `distributionFees`.
+
+```bash
+# Cross-chain quote: 100 USDC on Base -> WETH on Arbitrum
+node src/cli.js quote --chain base --from USDC --to WETH --amount 100 --to-chain arbitrum
+# Cross-chain unsigned transaction (EVM -> EVM, receiver defaults to sender)
+node src/cli.js build-tx --chain base --from USDC --to USDC --amount 100 --to-chain arbitrum --sender 0xYourEvmAddress --json
+# Cross-chain unsigned transaction (EVM -> Solana, recipient required)
+node src/cli.js build-tx --chain base --from USDC --to SOL --amount 100 --to-chain solana --sender 0xYourEvmAddress --recipient YourSolanaAddress --json
+# Track a broadcast transfer
+node src/cli.js status --tx 0xSourceTxHash --from-chain base --to-chain arbitrum
+```
+
+MCP call for a cross-chain quote:
+
+```json
+{
+  "name": "get_swap_quote",
+  "arguments": { "chain": "base", "from": "USDC", "to": "WETH", "amount": "100", "toChain": "arbitrum" }
+}
+```
+
+Try live quotes in the browser: [live quote widget](https://botshelfvampire.github.io/swaproute-mcp/#live-quote).
+
+## Examples
+
+- [`examples/claude-desktop.json`](examples/claude-desktop.json): Claude Desktop config
+- [`examples/cursor-mcp.json`](examples/cursor-mcp.json): Cursor MCP config
+- [`examples/openai-agents.mjs`](examples/openai-agents.mjs): OpenAI Agents SDK (JavaScript) with `MCPServerStdio`
+- [`examples/vercel-ai-sdk.mjs`](examples/vercel-ai-sdk.mjs): Vercel AI SDK with `createMCPClient` from `@ai-sdk/mcp`
 
 ## Install from source
 
@@ -103,6 +143,8 @@ node src/cli.js quote --chain solana --from SOL --to USDC --amount 1 --json
 node src/cli.js build-tx --chain ton --from TON --to USDT --amount 1 --sender UQYourTonAddress
 node src/cli.js quote --chain sui --from SUI --to USDC --amount 1
 node src/cli.js quote --chain base --from ETH --to USDC --amount 0.1 --fee-bps 30 --router kyberswap
+node src/cli.js quote --chain arbitrum --from USDC --to WETH --amount 100 --to-chain base --json
+node src/cli.js status --tx 0xSourceTxHash --from-chain arbitrum --to-chain base
 ```
 
 ## Tests

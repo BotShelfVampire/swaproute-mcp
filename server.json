@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.BotShelfVampire/swaproute-mcp",
   "title": "SwapRoute MCP",
-  "description": "Non-custodial LI.FI cross-chain swap MCP: quotes + unsigned tx, no private keys. EVM Solana TON Sui",
+  "description": "Non-custodial LI.FI cross-chain swap MCP: quotes, unsigned tx, status (4 tools). EVM Solana TON Sui",
   "version": "0.1.0",
   "websiteUrl": "https://botshelfvampire.github.io/swaproute-mcp/",
   "repository": {

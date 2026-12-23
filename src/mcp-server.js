@@ -6,18 +6,19 @@ import { z } from "zod";
 import { pathToFileURL } from "node:url";
 import { realpathSync } from "node:fs";
 import { BRAND, VERSION, FEE_BPS_DEFAULT, FEE_BPS_MIN, FEE_BPS_MAX } from "./config.js";
-import { listSupportedChains, getSwapQuote, buildUnsignedSwapTx, stripInternal, NOT_INTEGRATED } from "./router.js";
+import { listSupportedChains, getSwapQuote, buildUnsignedSwapTx, checkSwapStatus, stripInternal, NOT_INTEGRATED } from "./router.js";
 
 const swapShape = {
   chain: z.string().describe("Chain name or alias: ethereum, base, arbitrum, optimism, polygon, bnb, avalanche, solana, ton, sui"),
   from: z.string().describe("Input token symbol (e.g. USDC, ETH, SOL, TON) or raw token address"),
-  to: z.string().describe("Output token symbol or raw token address"),
+  to: z.string().describe("Output token symbol or raw token address (resolved on toChain when toChain is set)"),
+  toChain: z.string().optional().describe("Optional destination chain for a cross-chain bridge/swap via LI.FI (e.g. arbitrum). Omit for a same-chain swap. Cross-chain works between EVM chains and Solana; the 0.25% distribution fee is paid to the source-chain fee recipient"),
   amount: z.union([z.string(), z.number()]).optional().describe("Human-readable input amount, e.g. 100 or '0.5'"),
   amountRaw: z.string().optional().describe("Input amount in base units (alternative to amount)"),
   feeBps: z.number().int().min(FEE_BPS_MIN).max(FEE_BPS_MAX).optional().describe(`Integrator fee in basis points, ${FEE_BPS_MIN}-${FEE_BPS_MAX}. Default ${FEE_BPS_DEFAULT}`),
   slippageBps: z.number().int().min(1).max(5000).optional().describe("Slippage tolerance in bps (default 50)"),
   sender: z.string().optional().describe("User wallet address that will sign (required for build; LI.FI uses it for quotes)"),
-  recipient: z.string().optional().describe("Optional receiver of the output tokens (defaults to sender)"),
+  recipient: z.string().optional().describe("Optional receiver of the output tokens (defaults to sender). Required to build EVM <-> Solana cross-chain swaps"),
   router: z.string().optional().describe("Force a router: paraswap, kyberswap, lifi, cowswap, stonfi, jupiter, cetus"),
   includeOptIn: z.boolean().optional().describe("Also query opt-in routers with payout caveats (cowswap, jupiter)"),
 };
@@ -54,6 +55,19 @@ export function createServer() {
     inputSchema: swapShape,
   }, async (args) => {
     try { return ok(await buildUnsignedSwapTx(args)); } catch (e) { return fail(e); }
+  });
+
+  server.registerTool("check_swap_status", {
+    title: "Check swap / bridge status",
+    description: "Read-only status of a broadcast LI.FI swap or cross-chain bridge transfer (PENDING, DONE, FAILED, NOT_FOUND) from the public LI.FI status API. No API key, nothing is signed or sent.",
+    inputSchema: {
+      txHash: z.string().describe("Transaction hash on the source chain (or destination hash / LI.FI transaction id)"),
+      fromChain: z.string().optional().describe("Source chain name, alias or id (e.g. base)"),
+      toChain: z.string().optional().describe("Destination chain name, alias or id (e.g. arbitrum)"),
+      bridge: z.string().optional().describe("Optional LI.FI bridge tool key to narrow the lookup"),
+    },
+  }, async (args) => {
+    try { return ok(await checkSwapStatus(args)); } catch (e) { return fail(e); }
   });
 
   return server;
