@@ -23,7 +23,8 @@ SwapRoute's own fee is **0.25%** (25 bps). The total platform fee depends on the
 | --- | --- | --- | --- |
 | Same-chain quote via KyberSwap or ParaSwap (`--router kyberswap` / `--router paraswap`) | 0.25% | none found | **0.25%**, plus DEX pool fees and price impact inside the rate, plus gas |
 | Same-chain quote via LI.FI | 0.25% | LI.FI fixed fee 0.25% | **0.50%**, plus pool fees, price impact and gas |
-| Cross-chain quote (LI.FI only in this MCP) | 0.25% | LI.FI fixed fee 0.25% | **0.50%**, plus bridge costs, price impact and gas |
+| Cross-chain quote via LI.FI (`router: lifi`) | 0.25% | LI.FI fixed fee 0.25% | **0.50%**, plus bridge costs, price impact and gas |
+| Cross-chain quote via Across (`router: across`, EVM to EVM, USDC/USDT/ETH) | 0.25% | Across bridge fee | **about 0.26%** total for USDC to USDC in samples, plus gas |
 
 Measured same-chain, Arbitrum 1000 USDC to WETH: KyberSwap 0.656826573081355605 WETH, ParaSwap 0.656651846480945708 WETH, LI.FI 0.655196052525921279 WETH.
 
@@ -79,7 +80,10 @@ Common arguments: `chain`, optional `toChain` (cross-chain destination; omit for
 
 ## Cross-chain swaps and bridges
 
-Set `toChain` to a different chain to get a LI.FI bridge (+ swap) route. Cross-chain routes work between the EVM chains (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche) and Solana, and always use LI.FI.
+Set `toChain` to a different chain to get a cross-chain bridge (+ swap) route. Cross-chain routes work between the EVM chains (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche) and Solana.
+
+- EVM to EVM quotes for USDC, USDT and ETH ask both **Across** and **LI.FI**, and the quote with the higher output is listed first. Use `router: across` or `router: lifi` to pick one. Across routes carry the fixed 0.25% SwapRoute fee, deliver to the sender's own wallet on the destination chain, and are offered only when `feeBps` is 25 and the recipient is omitted or equals the sender. Routes involving Solana use LI.FI.
+- Every Across unsigned transaction is decoded by the same drain guard as the [cross-chain web page](https://botshelfvampire.github.io/cross-chain/) before it is returned. The guard pins the Across contract per chain, requires the depositor to be the sender, the input token and amount to equal the entered values, the destination chain and output token to be the selected ones, and the destination handler to pay the 0.25% fee to the EVM fee recipient and the rest to the sender. Across sometimes returns a route shape this guard does not decode (for example some cross-asset routes); such a route is refused, not returned. The token approval is built locally for exactly the entered amount; Across's unlimited approval is never returned.
 
 - The output token `to` is resolved on `toChain` (for example `WETH` on Arbitrum is the Arbitrum WETH contract).
 - The 0.25% distribution fee (`distributionFees`) is collected on the **source** chain and paid to the source-chain fee recipient: the EVM address for EVM sources, the Solana address for Solana sources.

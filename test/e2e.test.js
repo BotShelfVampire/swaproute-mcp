@@ -289,7 +289,7 @@ test("MCP stdio: initialize, tools/list, tools/call", async () => {
 test("cross-chain: routing rules (LI.FI only, destination token resolved on toChain, TON/Sui rejected)", async () => {
   await assert.rejects(() => getSwapQuote({ chain: "ton", from: "TON", to: "USDC", amount: "1", toChain: "base" }), /not supported for cross-chain/);
   await assert.rejects(() => getSwapQuote({ chain: "base", from: "USDC", to: "SUI", amount: "1", toChain: "sui" }), /not supported for cross-chain/);
-  await assert.rejects(() => getSwapQuote({ chain: "base", from: "USDC", to: "WETH", amount: "1", toChain: "arbitrum", router: "kyberswap" }), /LI\.FI only/);
+  await assert.rejects(() => getSwapQuote({ chain: "base", from: "USDC", to: "WETH", amount: "1", toChain: "arbitrum", router: "kyberswap" }), /LI\.FI or Across/);
   await assert.rejects(() => buildUnsignedSwapTx({ chain: "base", from: "USDC", to: "SOL", amount: "1", toChain: "solana", sender: EVM_SENDER }), /recipient is required/);
   await assert.rejects(() => getSwapQuote({ chain: "base", from: "USDC", to: "WETH", amount: "1", toChain: "solana", to: "SOL", recipient: "0x552008c0f6870c2f77e5cC1d2eb9bdff03e30Ea0" }), /Solana address/);
   const chains = listSupportedChains();
@@ -300,8 +300,8 @@ test("cross-chain: routing rules (LI.FI only, destination token resolved on toCh
 test("LIVE cross-chain Base USDC -> Arbitrum USDC: LI.FI distributionFees names the EVM recipient, lifiFee 0, unsigned calldata generated (HTTP 429 => skipped)", async (t) => {
   let q, b;
   try {
-    q = stripInternal(await getSwapQuote({ chain: "base", from: "USDC", to: "USDC", amount: "100", toChain: "arbitrum", sender: EVM_SENDER }));
-    b = await buildUnsignedSwapTx({ chain: "base", from: "USDC", to: "USDC", amount: "100", toChain: "arbitrum", sender: EVM_SENDER });
+    q = stripInternal(await getSwapQuote({ chain: "base", from: "USDC", to: "USDC", amount: "100", toChain: "arbitrum", sender: EVM_SENDER, router: "lifi" }));
+    b = await buildUnsignedSwapTx({ chain: "base", from: "USDC", to: "USDC", amount: "100", toChain: "arbitrum", sender: EVM_SENDER, router: "lifi" });
   } catch (e) {
     if (/429/.test(String(e.message))) { t.skip("LI.FI keyless API returned HTTP 429 (rate limited); cross-chain not verified in this run"); return; }
     throw e;
@@ -332,7 +332,7 @@ test("LIVE cross-chain Base USDC -> Arbitrum USDC: LI.FI distributionFees names 
 test("LIVE cross-chain Arbitrum USDC -> Base WETH and Solana SOL -> Base USDC: destination token on toChain, source-chain fee recipient (HTTP 429 => skipped)", async (t) => {
   let a, s;
   try {
-    a = stripInternal(await getSwapQuote({ chain: "arbitrum", from: "USDC", to: "WETH", amount: "100", toChain: "base", sender: EVM_SENDER }));
+    a = stripInternal(await getSwapQuote({ chain: "arbitrum", from: "USDC", to: "WETH", amount: "100", toChain: "base", sender: EVM_SENDER, router: "lifi" }));
     s = stripInternal(await getSwapQuote({ chain: "solana", from: "SOL", to: "USDC", amount: "1", toChain: "base", sender: FEE_RECIPIENTS.solana, recipient: EVM_SENDER }));
   } catch (e) {
     if (/429/.test(String(e.message))) { t.skip("LI.FI keyless API returned HTTP 429 (rate limited); cross-chain not verified in this run"); return; }

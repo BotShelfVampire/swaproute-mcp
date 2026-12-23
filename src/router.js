@@ -10,8 +10,9 @@ import { stonfi } from "./adapters/stonfi.js";
 import { jupiter } from "./adapters/jupiter.js";
 import { cetus } from "./adapters/cetus.js";
 import { guardBuiltSwap } from "./guard/index.js";
+import { across, acrossEligible } from "./adapters/across.js";
 
-export const ADAPTERS = { paraswap, kyberswap, lifi, cowswap, stonfi, jupiter, cetus };
+export const ADAPTERS = { paraswap, kyberswap, lifi, across, cowswap, stonfi, jupiter, cetus };
 
 // Chains LI.FI can bridge between (cross-chain routes).
 export const CROSS_CHAIN_CHAINS = Object.keys(CHAINS).filter((n) => CHAINS[n].routers.includes("lifi"));
@@ -27,7 +28,7 @@ export function listSupportedChains() {
     tokens: Object.keys(TOKENS[name] || {}),
     feeRecipient: feeRecipientFor(name),
     crossChain: c.routers.includes("lifi")
-      ? { supported: true, via: "lifi", destinations: CROSS_CHAIN_CHAINS.filter((d) => d !== name) }
+      ? { supported: true, via: c.family === "evm" ? ["across", "lifi"] : ["lifi"], destinations: CROSS_CHAIN_CHAINS.filter((d) => d !== name) }
       : { supported: false, reason: "Cross-chain routes use LI.FI, which is not integrated for this chain" },
     routers: c.routers.map((id) => {
       const a = ADAPTERS[id];
@@ -50,7 +51,7 @@ function prepare(input) {
     for (const c of [chain, toChain]) {
       if (!CHAINS[c].routers.includes("lifi")) throw new Error(`Cross-chain swaps need LI.FI on both chains; ${c} is not supported for cross-chain. Cross-chain chains: ${CROSS_CHAIN_CHAINS.join(", ")}`);
     }
-    if (input.router && String(input.router).toLowerCase() !== "lifi") throw new Error(`Cross-chain swaps are routed via LI.FI only; router "${input.router}" is same-chain`);
+    if (input.router && !["lifi", "across"].includes(String(input.router).toLowerCase())) throw new Error(`Cross-chain swaps are routed via LI.FI or Across; router "${input.router}" is same-chain`);
   }
   const feeBps = input.noFee ? 0 : parseFeeBps(input.feeBps);
   let amountRaw;
@@ -82,8 +83,14 @@ function prepare(input) {
   };
 }
 
-function selectAdapters(chain, input, crossChain) {
-  if (crossChain) return [lifi];
+function selectAdapters(chain, input, crossChain, req) {
+  if (crossChain) {
+    const want = input.router ? String(input.router).toLowerCase() : null;
+    if (want === "lifi") return [lifi];
+    if (want === "across") return [across];
+    // Across is offered when it can serve the route; otherwise LI.FI only (unchanged behaviour).
+    return req && acrossEligible(req).ok ? [across, lifi] : [lifi];
+  }
   const ids = CHAINS[chain].routers;
   if (input.router) {
     const want = String(input.router).toLowerCase();
@@ -114,7 +121,7 @@ function normalizeQuote(req, q) {
 function routeHeader(req) {
   return {
     chain: req.chain,
-    ...(req.crossChain ? { toChain: req.toChain, crossChain: true, routeType: "cross-chain bridge/swap via LI.FI", destinationFamily: CHAINS[req.toChain].family } : { toChain: req.chain, crossChain: false }),
+    ...(req.crossChain ? { toChain: req.toChain, crossChain: true, routeType: "cross-chain bridge/swap via Across or LI.FI", destinationFamily: CHAINS[req.toChain].family } : { toChain: req.chain, crossChain: false }),
     from: { symbol: req.from.symbol, address: req.from.address, decimals: req.from.decimals, chain: req.chain },
     to: { symbol: req.to.symbol, address: req.to.address, decimals: req.to.decimals, chain: req.toChain },
   };
@@ -126,7 +133,7 @@ function needsDestinationRecipient(req) {
 
 export async function getSwapQuote(input) {
   const req = prepare(input);
-  const adapters = selectAdapters(req.chain, input, req.crossChain);
+  const adapters = selectAdapters(req.chain, input, req.crossChain, req);
   if (!adapters.length) {
     const ni = Object.values(NOT_INTEGRATED).find((x) => x.chain === req.chain);
     throw new Error(`No integrator-fee router is integrated for ${req.chain}. ${ni ? ni.reason : ""}`.trim());
