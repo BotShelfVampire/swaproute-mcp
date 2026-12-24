@@ -4,7 +4,7 @@
   "title": "SwapRoute MCP",
   "description": "Non-custodial crypto swap: quotes and unsigned tx you sign in your own wallet. No KYC.",
   "version": "0.1.0",
-  "websiteUrl": "https://botshelfvampire.github.io/",
+  "websiteUrl": "https://botshelfvampire.com/swaproute/",
   "repository": {
     "url": "https://github.com/BotShelfVampire/swaproute-mcp",
     "source": "github",

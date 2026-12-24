@@ -1,6 +1,6 @@
 # SwapRoute public-goods funding (optional, voluntary donations only)
 # Donation page with receive-only addresses and QR codes:
-custom: ["https://botshelfvampire.github.io/donate/"]
+custom: ["https://botshelfvampire.com/donate/"]
 
 # Public receive-only wallet addresses (verify the network before sending):
 # EVM (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche): 0xa22BbF67c85264e2606E133315858f9567DEfF8D

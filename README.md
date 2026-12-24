@@ -1,8 +1,12 @@
 # SwapRoute MCP — Non-custodial LI.FI cross-chain swap MCP server (unsigned transactions)
 
-Official site: [SwapRoute](https://botshelfvampire.github.io/)
+**Swap in the browser:** [SwapRoute](https://botshelfvampire.com/swaproute/) swaps crypto in your own wallet, including across chains (EVM, Solana, TRON). Non-custodial, no account, no KYC, 0.25% fee shown before you sign.
 
-Browser tools: [large swaps](https://botshelfvampire.github.io/large-swap/), [small swaps](https://botshelfvampire.github.io/small-swap/), [X Money cash planner](https://botshelfvampire.github.io/xmoney/) (compares keeping dollars in X Money with a live SwapRoute quote; X Money is for eligible US users only). [SwapRoute Pay](https://botshelfvampire.github.io/pay/) creates stablecoin payment links; the payer pays USDC or USDT from their own wallet with direct transfers and no token approval, and a 0.25% fee goes to the SwapRoute fee address.
+**Get paid in crypto:** [SwapRoute Pay](https://botshelfvampire.com/swaproute-pay/?lang=en) creates a payment link and QR code in seconds. The payer pays from their own wallet and the crypto goes straight to your wallet. Supports USDC/USDT on 7 EVM chains, SOL and USDC on Solana, TON, Bitcoin, Sui, Cosmos Hub, Aptos, Litecoin and TRON. Non-custodial, no sign-up, no KYC, 0.25% fee paid by the payer.
+
+Official site: [SwapRoute](https://botshelfvampire.com/swaproute/) (browser swap)
+
+Browser tools: [large swaps](https://botshelfvampire.com/large-swap/), [small swaps](https://botshelfvampire.com/small-swap/), [X Money cash planner](https://botshelfvampire.com/xmoney/) (compares keeping dollars in X Money with a live SwapRoute quote; X Money is for eligible US users only). [SwapRoute Pay](https://botshelfvampire.com/swaproute-pay/?lang=en) creates stablecoin payment links; the payer pays USDC or USDT from their own wallet with direct transfers and no token approval, and a 0.25% fee goes to the SwapRoute fee address.
 
 **SwapRoute** is a **non-custodial cross-chain swap MCP server and CLI** for AI agents. It gets live swap quotes from **LI.FI** and other public DEX aggregators and returns an **unsigned transaction** that the user's own wallet reviews, signs and broadcasts. No private keys, no seed phrases, no custody: the server never signs or sends anything.
 
@@ -28,7 +32,7 @@ SwapRoute's own fee is **0.25%** (25 bps). The total platform fee depends on the
 
 Measured same-chain, Arbitrum 1000 USDC to WETH: KyberSwap 0.656826573081355605 WETH, ParaSwap 0.656651846480945708 WETH, LI.FI 0.655196052525921279 WETH.
 
-Browser pages with the same 0.25% SwapRoute fee: [same-chain swaps via KyberSwap](https://botshelfvampire.github.io/same-chain/) and [cross-chain swaps via Across](https://botshelfvampire.github.io/cross-chain/) (Across adds its own bridge fee, about 0.26% total for USDC in samples). Full breakdown: [SwapRoute fees](https://botshelfvampire.github.io/fees/), machine-readable [fees.json](https://botshelfvampire.github.io/fees.json).
+Browser pages with the same 0.25% SwapRoute fee: [same-chain swaps via KyberSwap](https://botshelfvampire.com/same-chain/) and [cross-chain swaps via Across](https://botshelfvampire.com/cross-chain/) (Across adds its own bridge fee, about 0.26% total for USDC in samples). Full breakdown: [SwapRoute fees](https://botshelfvampire.com/fees/), machine-readable [fees.json](https://botshelfvampire.com/fees.json).
 
 ## Quick start
 
@@ -83,7 +87,7 @@ Common arguments: `chain`, optional `toChain` (cross-chain destination; omit for
 Set `toChain` to a different chain to get a cross-chain bridge (+ swap) route. Cross-chain routes work between the EVM chains (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche) and Solana.
 
 - EVM to EVM quotes for USDC, USDT and ETH ask both **Across** and **LI.FI**, and the quote with the higher output is listed first. Use `router: across` or `router: lifi` to pick one. Across routes carry the fixed 0.25% SwapRoute fee, deliver to the sender's own wallet on the destination chain, and are offered only when `feeBps` is 25 and the recipient is omitted or equals the sender. Routes involving Solana use LI.FI.
-- Every Across unsigned transaction is decoded by the same drain guard as the [cross-chain web page](https://botshelfvampire.github.io/cross-chain/) before it is returned. The guard pins the Across contract per chain, requires the depositor to be the sender, the input token and amount to equal the entered values, the destination chain and output token to be the selected ones, and the destination handler to pay the 0.25% fee to the EVM fee recipient and the rest to the sender. Across sometimes returns a route shape this guard does not decode (for example some cross-asset routes); such a route is refused, not returned. The token approval is built locally for exactly the entered amount; Across's unlimited approval is never returned.
+- Every Across unsigned transaction is decoded by the same drain guard as the [cross-chain web page](https://botshelfvampire.com/cross-chain/) before it is returned. The guard pins the Across contract per chain, requires the depositor to be the sender, the input token and amount to equal the entered values, the destination chain and output token to be the selected ones, and the destination handler to pay the 0.25% fee to the EVM fee recipient and the rest to the sender. Across sometimes returns a route shape this guard does not decode (for example some cross-asset routes); such a route is refused, not returned. The token approval is built locally for exactly the entered amount; Across's unlimited approval is never returned.
 
 - The output token `to` is resolved on `toChain` (for example `WETH` on Arbitrum is the Arbitrum WETH contract).
 - The 0.25% distribution fee (`distributionFees`) is collected on the **source** chain and paid to the source-chain fee recipient: the EVM address for EVM sources, the Solana address for Solana sources.
@@ -238,7 +242,7 @@ Voluntary, unconditional donation to open-source public goods. Not an investment
 Browse the tools, check the quality score, and try the server online with MCP Inspector on the [Glama listing](https://glama.ai/mcp/servers/BotShelfVampire/swaproute-mcp).
 
 
-Optional support: [donate](https://botshelfvampire.github.io/donate/) (receive-only addresses on 10 networks). To put the SwapRoute swap on a site, app or Telegram mini app, see the [embed guide](https://botshelfvampire.github.io/embed-guide/).
+Optional support: [donate](https://botshelfvampire.com/donate/) (receive-only addresses on 10 networks). To put the SwapRoute swap on a site, app or Telegram mini app, see the [embed guide](https://botshelfvampire.com/embed-guide/).
 
 ## License
 
