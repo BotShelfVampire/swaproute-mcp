@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SwapRoute MCP — Non-custodial swap and native USDC bridge quotes, unsigned transactions</title>
-<meta name="description" content="SwapRoute MCP server and CLI: non-custodial quotes and unsigned transactions, no KYC, 0.25% fee. Stage 2 browser routes: Ethereum USDC/WETH, native USDC bridge on Ethereum, Base, Arbitrum, Optimism and Polygon, Sui SUI to USDC, plus Solana, TRON, TON and Cosmos Hub swap pages. Aptos swaps remain paused.">
+<meta name="description" content="SwapRoute MCP server and CLI: non-custodial, no KYC, 0.25% fee. Verified live SwapRoute swaps: EVM 7 networks, Across USDC on 5 networks, and fixed bidirectional Solana, Sui and Aptos swaps.">
 <link rel="canonical" href="https://botshelfvampire.github.io/swaproute-mcp/">
 <meta property="og:title" content="SwapRoute MCP — Non-custodial swap and native USDC bridge quotes">
 <meta property="og:description" content="Quotes and unsigned transactions for AI agents. No private keys, no custody, no KYC, 0.25% fee. Native USDC bridge on Ethereum, Base, Arbitrum, Optimism and Polygon.">
@@ -55,20 +55,16 @@
     </ul>
   </header>
 
-  <h2>Stage 2 routes on the SwapRoute pages</h2>
-  <p>The browser page <a href="https://botshelfvampire.com/swaproute/">SwapRoute</a> is fully non-custodial: private keys stay in your wallet, and you sign the unsigned transaction yourself. No KYC and no account. The fee is a flat, disclosed 0.25%. Before you sign, the page shows the current market rate and the execution rate. Self-custody, use at your own risk: there is no custody and no loss coverage.</p>
+  <h2>Verified live routes on SwapRoute</h2>
+  <p>The browser page <a href="https://botshelfvampire.com/swaproute/">SwapRoute</a> is fully non-custodial: private keys stay in your wallet, and you sign the unsigned transaction yourself. No KYC and no account. The fee is a flat, disclosed 0.25%. Self-custody, use at your own risk: there is no custody and no loss coverage.</p>
   <ul>
-    <li><strong>Ethereum USDC &#8596; WETH</strong> on <a href="https://botshelfvampire.com/swaproute/">SwapRoute</a></li>
-    <li><strong>Native USDC bridge, 20 directions</strong> among Ethereum, Base, Arbitrum, Optimism and Polygon</li>
-    <li><strong>Sui SUI &#8594; native USDC</strong> on <a href="https://botshelfvampire.com/swaproute/">SwapRoute</a></li>
-    <li><strong>Solana swaps</strong> on <a href="https://botshelfvampire.com/solana/">botshelfvampire.com/solana/</a></li>
-    <li><strong>TRON swaps</strong>, TRX &#8596; USDT (TRC-20), on <a href="https://botshelfvampire.com/tron/">botshelfvampire.com/tron/</a></li>
-    <li><strong>TON swaps</strong> on <a href="https://botshelfvampire.com/ton/">botshelfvampire.com/ton/</a></li>
-    <li><strong>Cosmos Hub ATOM swaps</strong> on <a href="https://botshelfvampire.com/cosmos/">botshelfvampire.com/cosmos/</a></li>
+    <li><strong>EVM, 7 networks</strong> (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche): fixed wrapped bidirectional swaps, and native to fixed stable. BNB to USDT; the other 6 native assets to USDC.</li>
+    <li><strong>Across native USDC</strong> between Ethereum, Base, Arbitrum, Optimism and Polygon.</li>
+    <li><strong>Solana</strong> SOL &#8596; USDC, <strong>Sui</strong> SUI &#8596; USDC, and <strong>Aptos</strong> APT &#8596; USDC: fixed bidirectional swaps.</li>
   </ul>
-  <p>Aptos swaps remain paused while under review. Aptos Pay is live as a payment network. Developer overview: <a href="https://botshelfvampire.com/agents/">SwapRoute for AI agents</a>.</p>
+  <p>TRON swaps, TON swaps and Cosmos Hub swaps are not offered.</p>
   <p>Bridge deep links open SwapRoute with the route, chains and amount filled in. Nothing is quoted or signed automatically. Example, Base to Arbitrum, 10000 USDC: <a href="https://botshelfvampire.com/swaproute/?route=bridge&amp;from=base&amp;to=arbitrum&amp;amount=10000">botshelfvampire.com/swaproute/?route=bridge&amp;from=base&amp;to=arbitrum&amp;amount=10000</a>. More: <a href="https://botshelfvampire.com/swaproute/?route=bridge&amp;from=ethereum&amp;to=base&amp;amount=100">Ethereum to Base</a>, <a href="https://botshelfvampire.com/swaproute/?route=bridge&amp;from=arbitrum&amp;to=optimism&amp;amount=100">Arbitrum to Optimism</a>, <a href="https://botshelfvampire.com/swaproute/?route=bridge&amp;from=base&amp;to=polygon&amp;amount=100">Base to Polygon</a>.</p>
-  <p><a href="https://botshelfvampire.com/swaproute-pay/?lang=en">SwapRoute Pay</a> creates crypto payment links and QR codes. The payer pays from their own wallet straight to the recipient, and the 0.25% fee is paid by the payer. Payment networks: Base, Arbitrum, Polygon, Optimism, Ethereum, BNB Chain, Avalanche, Solana, TRON, TON, Bitcoin, Sui, Cosmos Hub, Aptos and Litecoin.</p>
+  <p><a href="https://botshelfvampire.com/swaproute-pay/?lang=en">SwapRoute Pay</a> creates crypto payment links and QR codes. The payer pays from their own wallet straight to the recipient, and the 0.25% fee is paid by the payer. Payment links on 14 chains. TRX is enabled. TON Pay and USDT TRC-20 Pay are paused.</p>
 
   <h2>Non-custodial quotes and unsigned transactions for agents</h2>
   <p>SwapRoute asks public DEX aggregator APIs for live quotes, compares them, and returns an <strong>unsigned</strong> transaction or order. The user's own wallet signs and broadcasts. SwapRoute never holds private keys or funds. It works with Claude Desktop, Claude Code, Cursor, Codex and any stdio MCP client.</p>
