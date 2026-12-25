@@ -5,11 +5,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zcjcAFnnhuZTmro6cbs1mbKBN1CbHeMMPwg4g8TKmfU='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://li.quest; font-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SwapRoute MCP — Non-custodial LI.FI cross-chain swap MCP server (unsigned transactions)</title>
-<meta name="description" content="SwapRoute: non-custodial LI.FI cross-chain swap MCP server and CLI. Live swap quotes and unsigned transactions, no private keys. EVM, Solana, TON and Sui.">
+<title>SwapRoute MCP — Non-custodial swap and native USDC bridge quotes, unsigned transactions</title>
+<meta name="description" content="SwapRoute MCP server and CLI: non-custodial quotes and unsigned transactions, no KYC, 0.25% fee. Stage 1 browser routes: Ethereum USDC/WETH, native USDC bridge on Ethereum, Base, Arbitrum, Optimism and Polygon, Sui SUI to USDC.">
 <link rel="canonical" href="https://botshelfvampire.github.io/swaproute-mcp/">
-<meta property="og:title" content="SwapRoute MCP — Non-custodial LI.FI cross-chain swap MCP server">
-<meta property="og:description" content="Live swap quotes and unsigned transactions for AI agents. No private keys, no custody. EVM, Solana, TON and Sui.">
+<meta property="og:title" content="SwapRoute MCP — Non-custodial swap and native USDC bridge quotes">
+<meta property="og:description" content="Quotes and unsigned transactions for AI agents. No private keys, no custody, no KYC, 0.25% fee. Native USDC bridge on Ethereum, Base, Arbitrum, Optimism and Polygon.">
 <meta property="og:url" content="https://botshelfvampire.github.io/swaproute-mcp/">
 <meta property="og:type" content="website">
 <style>
@@ -49,13 +49,24 @@
 <main>
   <header>
     <h1>Swap<span>Route</span> MCP</h1>
-    <p class="lead">Non-custodial LI.FI cross-chain swap MCP server and CLI: live swap quotes and unsigned transactions for AI agents, with no private keys. EVM, Solana, TON and Sui (10 chains).</p>
+    <p class="lead">Non-custodial MCP server and CLI for AI agents: live swap and bridge quotes and unsigned transactions. No private keys, no account, no KYC. Flat 0.25% fee.</p>
     <ul class="tags">
-      <li>10 chains</li><li>LI.FI cross-chain</li><li>Unsigned transactions</li><li>Non-custodial</li><li>No API keys</li><li>MCP stdio</li><li>CLI</li><li>MIT</li>
+      <li>Native USDC bridge</li><li>0.25% fee</li><li>Unsigned transactions</li><li>Non-custodial</li><li>No API keys</li><li>MCP stdio</li><li>CLI</li><li>MIT</li>
     </ul>
   </header>
 
-  <h2>Non-custodial cross-chain swaps with unsigned transactions</h2>
+  <h2>Stage 1 routes on the SwapRoute page</h2>
+  <p>The browser page <a href="https://botshelfvampire.com/swaproute/">SwapRoute</a> is fully non-custodial: private keys stay in your wallet, and you sign the unsigned transaction yourself. No KYC and no account. The fee is a flat, disclosed 0.25%. Before you sign, the page shows the current market rate and the execution rate. Self-custody, use at your own risk: there is no custody and no loss coverage.</p>
+  <ul>
+    <li><strong>Ethereum USDC &#8596; WETH</strong></li>
+    <li><strong>Native USDC bridge, 20 directions</strong> among Ethereum, Base, Arbitrum, Optimism and Polygon</li>
+    <li><strong>Sui SUI &#8594; native USDC</strong></li>
+  </ul>
+  <p>Other swap routes are not offered on the SwapRoute page while they are under review.</p>
+  <p>Bridge deep links open SwapRoute with the route, chains and amount filled in. Nothing is quoted or signed automatically. Example, Base to Arbitrum, 10000 USDC: <a href="https://botshelfvampire.com/swaproute/?route=bridge&amp;from=base&amp;to=arbitrum&amp;amount=10000">botshelfvampire.com/swaproute/?route=bridge&amp;from=base&amp;to=arbitrum&amp;amount=10000</a>. More: <a href="https://botshelfvampire.com/swaproute/?route=bridge&amp;from=ethereum&amp;to=base&amp;amount=100">Ethereum to Base</a>, <a href="https://botshelfvampire.com/swaproute/?route=bridge&amp;from=arbitrum&amp;to=optimism&amp;amount=100">Arbitrum to Optimism</a>, <a href="https://botshelfvampire.com/swaproute/?route=bridge&amp;from=base&amp;to=polygon&amp;amount=100">Base to Polygon</a>.</p>
+  <p><a href="https://botshelfvampire.com/swaproute-pay/?lang=en">SwapRoute Pay</a> creates crypto payment links and QR codes. The payer pays from their own wallet straight to the recipient, and the 0.25% fee is paid by the payer. Payment networks: Base, Arbitrum, Polygon, Optimism, Ethereum, BNB Chain, Avalanche, Solana, TRON, TON, Bitcoin, Sui, Cosmos Hub, Aptos and Litecoin.</p>
+
+  <h2>Non-custodial quotes and unsigned transactions for agents</h2>
   <p>SwapRoute asks public DEX aggregator APIs for live quotes, compares them, and returns an <strong>unsigned</strong> transaction or order. The user's own wallet signs and broadcasts. SwapRoute never holds private keys or funds. It works with Claude Desktop, Claude Code, Cursor, Codex and any stdio MCP client.</p>
   <p>SwapRoute is an independent open-source project and is not affiliated with or endorsed by LI.FI or any other aggregator. Quotes embed the aggregator's official integrator fee (default 25 bps = 0.25%, configurable from 10 to 50 bps).</p>
 
@@ -63,7 +74,7 @@
   <p>Run the CLI straight from GitHub (requires Node.js 20 or newer):</p>
   <pre><code>npx github:BotShelfVampire/swaproute-mcp chains
 npx -p github:BotShelfVampire/swaproute-mcp swaproute quote --chain ethereum --from USDC --to WETH --amount 1000
-npx -p github:BotShelfVampire/swaproute-mcp swaproute build-tx --chain solana --from SOL --to USDC --amount 1 --sender &lt;your-solana-address&gt;</code></pre>
+npx -p github:BotShelfVampire/swaproute-mcp swaproute quote --chain base --from USDC --to USDC --amount 100 --to-chain arbitrum --json</code></pre>
 
   <h2>MCP client configuration</h2>
   <p>Claude Desktop (<code>claude_desktop_config.json</code>), Cursor, or any MCP client that supports stdio servers:</p>
@@ -89,7 +100,7 @@ npx -p github:BotShelfVampire/swaproute-mcp swaproute build-tx --chain solana --
   <p>Common arguments: <code>chain</code>, optional <code>toChain</code> (cross-chain destination), <code>from</code>, <code>to</code>, <code>amount</code> (or <code>amountRaw</code>), <code>feeBps</code>, <code>slippageBps</code>, <code>sender</code>, <code>recipient</code>, <code>router</code>, <code>includeOptIn</code>.</p>
 
   <h2 id="live-quote">Try a live quote</h2>
-  <p>Read-only quotes straight from the public LI.FI API, with the 0.25% distribution fee included. Nothing is signed or sent, and no wallet connection is needed. EVM chains and Solana; pick a different destination chain for a cross-chain bridge + swap.</p>
+  <p>Read-only quotes straight from the public LI.FI API, with the 0.25% distribution fee included. Nothing is signed or sent, and no wallet connection is needed. Pick a different destination chain for a cross-chain quote. A quote here does not mean the same route can be signed on the SwapRoute browser page.</p>
   <div class="widget" id="qw">
     <div class="grid">
       <div><label for="qw-fc">From chain</label><select id="qw-fc"></select></div>
@@ -111,7 +122,7 @@ npx -p github:BotShelfVampire/swaproute-mcp swaproute build-tx --chain solana --
     </div>
   </div>
 
-  <h2>Supported chains and protocols</h2>
+  <h2>Quote protocols used by this server</h2>
   <table>
     <thead><tr><th>Chain</th><th>Protocols</th><th>Unsigned payload</th></tr></thead>
     <tbody>
@@ -122,14 +133,12 @@ npx -p github:BotShelfVampire/swaproute-mcp swaproute build-tx --chain solana --
       <tr><td>Polygon</td><td>ParaSwap (Velora), KyberSwap, LI.FI</td><td>EVM transaction</td></tr>
       <tr><td>BNB Chain</td><td>ParaSwap (Velora), KyberSwap, LI.FI</td><td>EVM transaction</td></tr>
       <tr><td>Avalanche</td><td>ParaSwap (Velora), KyberSwap, LI.FI</td><td>EVM transaction</td></tr>
-      <tr><td>Solana</td><td>LI.FI, Jupiter (opt-in, quote only)</td><td>Serialized Solana transaction</td></tr>
-      <tr><td>TON</td><td>STON.fi</td><td>TON internal message</td></tr>
       <tr><td>Sui</td><td>Cetus Aggregator V3</td><td>Sui TransactionKind</td></tr>
     </tbody>
   </table>
 
   <h2>Disclaimer</h2>
-  <p class="note">SwapRoute is software, not a broker or custodian. Quotes are estimates from third-party APIs and can change before execution. Review every unsigned payload before signing. Nothing here is financial advice.</p>
+  <p class="note">SwapRoute is software, not a broker or custodian. It is fully non-custodial: private keys stay in your wallet, and transactions are returned unsigned. Self-custody, use at your own risk: there is no custody and no loss coverage. Quotes are estimates from third-party APIs and can change before execution. Review every unsigned payload before signing. Nothing here is financial advice.</p>
   <p class="note">Voluntary, unconditional donation to open-source public goods. Not an investment, loan, or purchase. No tokens, no equity, no returns, no refund, no guaranteed roadmap, and no ongoing maintenance or support obligation.</p>
 
   <h2>Support (optional donations)</h2>
