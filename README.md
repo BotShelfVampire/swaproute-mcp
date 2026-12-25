@@ -2,13 +2,19 @@
 
 **Swap or bridge in the browser:** [SwapRoute](https://botshelfvampire.com/swaproute/) is fully non-custodial and needs no account and no KYC. Private keys stay in your wallet, and you sign the unsigned transaction yourself. The fee is a flat, disclosed 0.25%. Before you sign, the page shows the current market rate and the execution rate. Self-custody: you use it at your own risk, and there is no custody and no loss coverage.
 
-Routes verified live in Stage 1 on [SwapRoute](https://botshelfvampire.com/swaproute/):
+Routes verified live in Stage 2 on [SwapRoute](https://botshelfvampire.com/swaproute/):
 
-- **Ethereum USDC ↔ WETH**
+- **Ethereum USDC ↔ WETH** on [SwapRoute](https://botshelfvampire.com/swaproute/)
 - **Native USDC bridge, 20 directions** among **Ethereum, Base, Arbitrum, Optimism and Polygon**
-- **Sui SUI → native USDC**
+- **Sui SUI → native USDC** on [SwapRoute](https://botshelfvampire.com/swaproute/)
+- **Solana** swaps on [Solana swaps](https://botshelfvampire.com/solana/) (Jupiter): SOL and USDC, USDT, JitoSOL, JUP, BONK, WIF, PYTH, RAY, JTO or cbBTC
+- **TRON** swaps on [TRON swaps](https://botshelfvampire.com/tron/) (SunSwap V2): TRX ↔ USDT (TRC-20)
+- **TON** swaps on [TON swaps](https://botshelfvampire.com/ton/) (STON.fi): TON to USDT, UTYA, CATS, REDO or CHERRY
+- **Cosmos Hub** swaps on [Cosmos Hub swaps](https://botshelfvampire.com/cosmos/) (Skip Go): ATOM and USDC, USDT, OSMO, TIA, INJ, STARS, dATOM or SCRT
 
-Other swap routes are not offered on the SwapRoute page while they are under review.
+Aptos swaps remain paused while under review. Aptos Pay is live as a payment network on SwapRoute Pay.
+
+Agent and developer overview: [SwapRoute for AI agents](https://botshelfvampire.com/agents/).
 
 Bridge deep links open SwapRoute with the route, chains and amount already filled in. Nothing is quoted or signed automatically. Example, Base to Arbitrum, 10000 USDC:
 
@@ -20,7 +26,7 @@ More presets: [Ethereum to Base](https://botshelfvampire.com/swaproute/?route=br
 
 ## About this MCP server and CLI
 
-**SwapRoute MCP** is a **non-custodial MCP server and CLI** for AI agents and developers. It gets swap and bridge quotes from public DEX aggregator APIs and returns an **unsigned transaction** that the user's own wallet reviews, signs and broadcasts. No private keys, no seed phrases, no custody: the server never signs or sends anything. A quote from this server is not a statement that the same route can be signed on the SwapRoute browser page; the browser page offers only the Stage 1 routes listed above.
+**SwapRoute MCP** is a **non-custodial MCP server and CLI** for AI agents and developers. It gets swap and bridge quotes from public DEX aggregator APIs and returns an **unsigned transaction** that the user's own wallet reviews, signs and broadcasts. No private keys, no seed phrases, no custody: the server never signs or sends anything. A quote from this server is not a statement that the same route can be signed on the SwapRoute browser page; the browser pages offer the Stage 2 routes listed above. Aptos swaps remain paused.
 
 Works with Claude Desktop, Claude Code, Cursor, Codex and any MCP client that supports stdio servers.
 
@@ -93,7 +99,7 @@ Common arguments: `chain`, optional `toChain` (cross-chain destination; omit for
 
 ## Native USDC bridge
 
-The Stage 1 browser bridge moves native USDC directly between Ethereum, Base, Arbitrum, Optimism and Polygon, in all 20 directions. Open a preset with a deep link, for example:
+The browser bridge moves native USDC directly between Ethereum, Base, Arbitrum, Optimism and Polygon, in all 20 directions. Open a preset with a deep link, for example:
 
 ```text
 https://botshelfvampire.com/swaproute/?route=bridge&from=base&to=arbitrum&amount=10000
@@ -142,15 +148,20 @@ node src/cli.js chains
 - Unsigned payloads only; the user's own wallet signs
 - MCP tools for agents, plus a CLI for humans and scripts
 
-## Stage 1 routes on the SwapRoute page
+## Stage 2 routes on the SwapRoute pages
 
-| Route | Networks | Browser signing |
+| Route | Page | Browser signing |
 | --- | --- | --- |
-| USDC ↔ WETH | Ethereum | Verified live |
-| Native USDC bridge | Ethereum, Base, Arbitrum, Optimism, Polygon (20 directions) | Verified live |
-| SUI → native USDC | Sui | Verified live |
+| USDC ↔ WETH | [SwapRoute](https://botshelfvampire.com/swaproute/), Ethereum | Verified live |
+| Native USDC bridge | [SwapRoute](https://botshelfvampire.com/swaproute/), Ethereum, Base, Arbitrum, Optimism, Polygon (20 directions) | Verified live |
+| SUI → native USDC | [SwapRoute](https://botshelfvampire.com/swaproute/), Sui | Verified live |
+| SOL swaps | [Solana](https://botshelfvampire.com/solana/) | Verified live |
+| TRX ↔ USDT | [TRON](https://botshelfvampire.com/tron/) | Verified live |
+| TON swaps | [TON](https://botshelfvampire.com/ton/) | Verified live |
+| ATOM swaps | [Cosmos Hub](https://botshelfvampire.com/cosmos/) | Verified live |
+| Aptos swaps | Aptos | Paused while under review |
 
-Other swap routes are not offered on the browser page while under review.
+SwapRoute Pay payment links: [SwapRoute Pay](https://botshelfvampire.com/swaproute-pay/?lang=en), 15 networks including TRON Pay, TON Pay and Aptos Pay.
 
 ## CLI
 
