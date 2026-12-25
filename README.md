@@ -1,23 +1,34 @@
-# SwapRoute MCP — Non-custodial LI.FI cross-chain swap MCP server (unsigned transactions)
+# SwapRoute MCP — Non-custodial swap and native USDC bridge quotes, unsigned transactions
 
-**Swap in the browser:** [SwapRoute](https://botshelfvampire.com/swaproute/) swaps crypto in your own wallet, including across chains (EVM, Solana, TRON). Non-custodial, no account, no KYC, 0.25% fee shown before you sign.
+**Swap or bridge in the browser:** [SwapRoute](https://botshelfvampire.com/swaproute/) is fully non-custodial and needs no account and no KYC. Private keys stay in your wallet, and you sign the unsigned transaction yourself. The fee is a flat, disclosed 0.25%. Before you sign, the page shows the current market rate and the execution rate. Self-custody: you use it at your own risk, and there is no custody and no loss coverage.
 
-**Get paid in crypto:** [SwapRoute Pay](https://botshelfvampire.com/swaproute-pay/?lang=en) creates a payment link and QR code in seconds. The payer pays from their own wallet and the crypto goes straight to your wallet. Supports USDC/USDT on 7 EVM chains, SOL and USDC on Solana, TON, Bitcoin, Sui, Cosmos Hub, Aptos, Litecoin and TRON. Non-custodial, no sign-up, no KYC, 0.25% fee paid by the payer.
+Routes verified live in Stage 1 on [SwapRoute](https://botshelfvampire.com/swaproute/):
 
-Official site: [SwapRoute](https://botshelfvampire.com/swaproute/) (browser swap)
+- **Ethereum USDC ↔ WETH**
+- **Native USDC bridge, 20 directions** among **Ethereum, Base, Arbitrum, Optimism and Polygon**
+- **Sui SUI → native USDC**
 
-Browser tools: [large swaps](https://botshelfvampire.com/large-swap/), [small swaps](https://botshelfvampire.com/small-swap/), [X Money cash planner](https://botshelfvampire.com/xmoney/) (compares keeping dollars in X Money with a live SwapRoute quote; X Money is for eligible US users only). [SwapRoute Pay](https://botshelfvampire.com/swaproute-pay/?lang=en) creates stablecoin payment links; the payer pays USDC or USDT from their own wallet with direct transfers and no token approval, and a 0.25% fee goes to the SwapRoute fee address.
+Other swap routes are not offered on the SwapRoute page while they are under review.
 
-**SwapRoute** is a **non-custodial cross-chain swap MCP server and CLI** for AI agents. It gets live swap quotes from **LI.FI** and other public DEX aggregators and returns an **unsigned transaction** that the user's own wallet reviews, signs and broadcasts. No private keys, no seed phrases, no custody: the server never signs or sends anything.
+Bridge deep links open SwapRoute with the route, chains and amount already filled in. Nothing is quoted or signed automatically. Example, Base to Arbitrum, 10000 USDC:
 
-Works with Claude Desktop, Claude Code, Cursor, Codex and any MCP client that supports stdio servers. Covers 10 chains across **EVM, Solana, TON and Sui**: Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Solana, TON and Sui.
+<https://botshelfvampire.com/swaproute/?route=bridge&from=base&to=arbitrum&amount=10000>
 
-- **Non-custodial by design**: quotes and unsigned payloads only (EVM transaction, Solana serialized transaction, TON internal message, Sui TransactionKind, CoW EIP-712 order)
-- **LI.FI cross-chain swaps and bridges** on EVM and Solana via distributionFees (no integrator registration, no API key)
-- **Transparent integrator fee**: default **25 bps = 0.25%** (configurable from 10 to 50 bps), embedded in the quote and checked against the live API response
+More presets: [Ethereum to Base](https://botshelfvampire.com/swaproute/?route=bridge&from=ethereum&to=base&amount=100), [Arbitrum to Optimism](https://botshelfvampire.com/swaproute/?route=bridge&from=arbitrum&to=optimism&amount=100), [Base to Polygon](https://botshelfvampire.com/swaproute/?route=bridge&from=base&to=polygon&amount=100), [Ethereum USDC to WETH](https://botshelfvampire.com/swaproute/?route=evm&from=USDC&to=WETH&amount=100), [Sui SUI to USDC](https://botshelfvampire.com/swaproute/?route=sui&amount=1).
+
+**Get paid in crypto:** [SwapRoute Pay](https://botshelfvampire.com/swaproute-pay/?lang=en) creates a payment link and QR code. The payer pays from their own wallet and the crypto goes straight to your wallet. Payment networks: Base, Arbitrum, Polygon, Optimism, Ethereum, BNB Chain, Avalanche, Solana, TRON, TON, Bitcoin, Sui, Cosmos Hub, Aptos and Litecoin. Non-custodial, no sign-up, no KYC, 0.25% fee paid by the payer.
+
+## About this MCP server and CLI
+
+**SwapRoute MCP** is a **non-custodial MCP server and CLI** for AI agents and developers. It gets swap and bridge quotes from public DEX aggregator APIs and returns an **unsigned transaction** that the user's own wallet reviews, signs and broadcasts. No private keys, no seed phrases, no custody: the server never signs or sends anything. A quote from this server is not a statement that the same route can be signed on the SwapRoute browser page; the browser page offers only the Stage 1 routes listed above.
+
+Works with Claude Desktop, Claude Code, Cursor, Codex and any MCP client that supports stdio servers.
+
+- **Non-custodial by design**: quotes and unsigned payloads only
+- **Transparent fee**: default **25 bps = 0.25%**, embedded in the quote and checked against the live API response
 - **One MCP server, one CLI**, installable with npx straight from GitHub
 
-SwapRoute is an independent open-source project and is not affiliated with or endorsed by LI.FI or any other aggregator.
+SwapRoute is an independent open-source project and is not affiliated with or endorsed by LI.FI, Across or any other aggregator.
 
 ## Fees by route (measured 2026-12-23)
 
@@ -28,11 +39,9 @@ SwapRoute's own fee is **0.25%** (25 bps). The total platform fee depends on the
 | Same-chain quote via KyberSwap or ParaSwap (`--router kyberswap` / `--router paraswap`) | 0.25% | none found | **0.25%**, plus DEX pool fees and price impact inside the rate, plus gas |
 | Same-chain quote via LI.FI | 0.25% | LI.FI fixed fee 0.25% | **0.50%**, plus pool fees, price impact and gas |
 | Cross-chain quote via LI.FI (`router: lifi`) | 0.25% | LI.FI fixed fee 0.25% | **0.50%**, plus bridge costs, price impact and gas |
-| Cross-chain quote via Across (`router: across`, EVM to EVM, USDC/USDT/ETH) | 0.25% | Across bridge fee | **about 0.26%** total for USDC to USDC in samples, plus gas |
+| Cross-chain quote via Across (`router: across`, EVM to EVM) | 0.25% | Across bridge fee | **about 0.26%** total for USDC to USDC in samples, plus gas |
 
-Measured same-chain, Arbitrum 1000 USDC to WETH: KyberSwap 0.656826573081355605 WETH, ParaSwap 0.656651846480945708 WETH, LI.FI 0.655196052525921279 WETH.
-
-Browser pages with the same 0.25% SwapRoute fee: [same-chain swaps via KyberSwap](https://botshelfvampire.com/same-chain/) and [cross-chain swaps via Across](https://botshelfvampire.com/cross-chain/) (Across adds its own bridge fee, about 0.26% total for USDC in samples). Full breakdown: [SwapRoute fees](https://botshelfvampire.com/fees/), machine-readable [fees.json](https://botshelfvampire.com/fees.json).
+Network and protocol fees are separate from the disclosed 0.25% SwapRoute fee. Full breakdown: [SwapRoute fees](https://botshelfvampire.com/fees/), machine-readable [fees.json](https://botshelfvampire.com/fees.json).
 
 ## Quick start
 
@@ -75,47 +84,40 @@ From a local checkout:
 
 | Tool | Description |
 | --- | --- |
-| `list_supported_chains` | Supported chains (EVM, Solana, TON, Sui), routers including LI.FI, fee settings, fee recipients, and KYC / API key / recipient setup requirements |
+| `list_supported_chains` | Chains and routers the quote server knows, fee settings, fee recipients, and KYC / API key / recipient setup requirements |
 | `get_swap_quote` | Live same-chain and cross-chain swap quotes via LI.FI and other DEX aggregators, integrator fee embedded and disclosed, best quote first. Read-only |
 | `build_unsigned_swap_tx` | Builds an **unsigned** swap transaction for the user's own wallet to review and sign. The server never signs, holds keys, or broadcasts |
 | `check_swap_status` | Read-only status of a broadcast swap or cross-chain bridge transfer (`PENDING`, `DONE`, `FAILED`, `NOT_FOUND`) from the public LI.FI status API. No API key |
 
 Common arguments: `chain`, optional `toChain` (cross-chain destination; omit for same-chain), `from`, `to`, `amount` (or `amountRaw`), `feeBps`, `slippageBps`, `sender`, `recipient`, `router`, `includeOptIn`.
 
-## Cross-chain swaps and bridges
+## Native USDC bridge
 
-Set `toChain` to a different chain to get a cross-chain bridge (+ swap) route. Cross-chain routes work between the EVM chains (Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche) and Solana.
+The Stage 1 browser bridge moves native USDC directly between Ethereum, Base, Arbitrum, Optimism and Polygon, in all 20 directions. Open a preset with a deep link, for example:
 
-- EVM to EVM quotes for USDC, USDT and ETH ask both **Across** and **LI.FI**, and the quote with the higher output is listed first. Use `router: across` or `router: lifi` to pick one. Across routes carry the fixed 0.25% SwapRoute fee, deliver to the sender's own wallet on the destination chain, and are offered only when `feeBps` is 25 and the recipient is omitted or equals the sender. Routes involving Solana use LI.FI.
-- Every Across unsigned transaction is decoded by the same drain guard as the [cross-chain web page](https://botshelfvampire.com/cross-chain/) before it is returned. The guard pins the Across contract per chain, requires the depositor to be the sender, the input token and amount to equal the entered values, the destination chain and output token to be the selected ones, and the destination handler to pay the 0.25% fee to the EVM fee recipient and the rest to the sender. Across sometimes returns a route shape this guard does not decode (for example some cross-asset routes); such a route is refused, not returned. The token approval is built locally for exactly the entered amount; Across's unlimited approval is never returned.
-
-- The output token `to` is resolved on `toChain` (for example `WETH` on Arbitrum is the Arbitrum WETH contract).
-- The 0.25% distribution fee (`distributionFees`) is collected on the **source** chain and paid to the source-chain fee recipient: the EVM address for EVM sources, the Solana address for Solana sources.
-- EVM to EVM: the destination receiver defaults to `sender`. EVM to Solana or Solana to EVM: `recipient` (an address on the destination chain) is required to build the unsigned transaction.
-- The unsigned transaction is signed on the source chain. After broadcasting, call `check_swap_status` with the source transaction hash to follow delivery.
-- If the keyless LI.FI `/quote` quota is exhausted (HTTP 429), SwapRoute falls back to the keyless `/advanced/routes` + `/advanced/stepTransaction` flow with the same `distributionFees`.
-
-```bash
-# Cross-chain quote: 100 USDC on Base -> WETH on Arbitrum
-node src/cli.js quote --chain base --from USDC --to WETH --amount 100 --to-chain arbitrum
-# Cross-chain unsigned transaction (EVM -> EVM, receiver defaults to sender)
-node src/cli.js build-tx --chain base --from USDC --to USDC --amount 100 --to-chain arbitrum --sender 0xYourEvmAddress --json
-# Cross-chain unsigned transaction (EVM -> Solana, recipient required)
-node src/cli.js build-tx --chain base --from USDC --to SOL --amount 100 --to-chain solana --sender 0xYourEvmAddress --recipient YourSolanaAddress --json
-# Track a broadcast transfer
-node src/cli.js status --tx 0xSourceTxHash --from-chain base --to-chain arbitrum
+```text
+https://botshelfvampire.com/swaproute/?route=bridge&from=base&to=arbitrum&amount=10000
+https://botshelfvampire.com/swaproute/?route=bridge&from=ethereum&to=arbitrum&amount=1000
+https://botshelfvampire.com/swaproute/?route=bridge&from=arbitrum&to=optimism&amount=100
 ```
 
-MCP call for a cross-chain quote:
+The page fills in the source chain, destination chain and amount. You still review the quote and sign in your own wallet. The bridge needs a wallet that can sign an atomic batch. A source deposit does not by itself prove destination settlement.
+
+CLI quote for the same-chain Ethereum pair:
+
+```bash
+npx -p github:BotShelfVampire/swaproute-mcp swaproute quote --chain ethereum --from USDC --to WETH --amount 1000 --json
+```
+
+MCP call for a USDC bridge quote:
 
 ```json
 {
   "name": "get_swap_quote",
-  "arguments": { "chain": "base", "from": "USDC", "to": "WETH", "amount": "100", "toChain": "arbitrum" }
+  "arguments": { "chain": "base", "from": "USDC", "to": "USDC", "amount": "100", "toChain": "arbitrum" }
 }
 ```
 
-Try live quotes in the browser: [live quote widget](https://botshelfvampire.github.io/swaproute-mcp/#live-quote).
 
 ## Examples
 
@@ -135,42 +137,29 @@ node src/cli.js chains
 
 ## Features
 
-- Live best-quote comparison across verified aggregators
-- Official integrator fee parameters embedded and checked against the live API response (`fee.verifiedInResponse`)
-- Unsigned payloads: EVM transaction, Solana serialized transaction, TON internal message, Sui TransactionKind, CoW EIP-712 order
+- Live quote comparison across public aggregators
+- Fee parameters embedded and checked against the live API response (`fee.verifiedInResponse`)
+- Unsigned payloads only; the user's own wallet signs
 - MCP tools for agents, plus a CLI for humans and scripts
 
-## Supported chains and routers
+## Stage 1 routes on the SwapRoute page
 
-| Chain | Routers | Fee recipient network |
+| Route | Networks | Browser signing |
 | --- | --- | --- |
-| Ethereum, Base, Arbitrum | ParaSwap, KyberSwap, LI.FI, CoW Swap (opt-in) | EVM |
-| Optimism, Polygon, BNB Chain, Avalanche | ParaSwap, KyberSwap, LI.FI | EVM |
-| Solana | LI.FI (`distributionFees`), Jupiter (opt-in, quote only) | Solana |
-| TON | STON.fi (DEX v1 pinned for direct referral payout) | TON |
-| Sui | Cetus Aggregator V3 (overlay fee) | Sui |
+| USDC ↔ WETH | Ethereum | Verified live |
+| Native USDC bridge | Ethereum, Base, Arbitrum, Optimism, Polygon (20 directions) | Verified live |
+| SUI → native USDC | Sui | Verified live |
 
-### Fee routing notes (verified against live APIs and official docs)
-
-- **ParaSwap / Velora**: `partnerAddress` + `partnerFeeBps`. No API key, no registration. Fee is paid on-chain to the partner address.
-- **KyberSwap**: `feeAmount` + `isInBps` + `chargeFeeBy` + `feeReceiver`. `x-client-id` is a free-form client name, not a key.
-- **LI.FI**: uses `distributionFees[0][receiver]` + `distributionFees[0][percentage]`, which works without an `integrator` string, API key or Partner Portal setup (the `integrator` + `fee` route would need Portal registration). Works on EVM and Solana. On Solana the quote lists "Rent Exemption Deposit" entries (`included: false`); whether receiver token-account rent is charged is not verified. Keyless access is rate limited.
-- **CoW Swap** (opt-in): `appData.metadata.partnerFee`. Payouts are aggregated weekly in the native token, above a threshold and net of a CoW DAO revenue share, so it is not a same-transaction payout. The public API intermittently answers HTTP 429.
-- **STON.fi** (TON): `referral_address` + `referral_fee_bps`. DEX v1 pays the referrer directly but fixes the referral at 0.1%. DEX v2 accrues referral fees in a Vault that the owner withdraws later.
-- **Jupiter** (Solana, opt-in, quote only): `platformFeeBps` needs a `feeAccount` that is an initialized token account. The configured Solana recipient currently has no token accounts, so no platform fee is applied.
-- **Cetus** (Sui): uses the Cetus Aggregator SDK with `overlayFeeRate` + `overlayFeeReceiver` on the V3 router (V4 does not support overlay fees). The overlay fee is taken from the output coin and sent directly to the receiver. The unsigned payload is a `TransactionKind` (gas is added by the user's wallet). Building resolves the sender's coins, so the sender must hold the input coin.
+Other swap routes are not offered on the browser page while under review.
 
 ## CLI
 
 ```bash
 node src/cli.js chains
 node src/cli.js quote --chain ethereum --from USDC --to WETH --amount 1000 --sender 0xYourAddress
-node src/cli.js quote --chain solana --from SOL --to USDC --amount 1 --json
-node src/cli.js build-tx --chain ton --from TON --to USDT --amount 1 --sender UQYourTonAddress
 node src/cli.js quote --chain sui --from SUI --to USDC --amount 1
-node src/cli.js quote --chain base --from ETH --to USDC --amount 0.1 --fee-bps 30 --router kyberswap
-node src/cli.js quote --chain arbitrum --from USDC --to WETH --amount 100 --to-chain base --json
-node src/cli.js status --tx 0xSourceTxHash --from-chain arbitrum --to-chain base
+node src/cli.js quote --chain base --from USDC --to USDC --amount 100 --to-chain arbitrum --json
+node src/cli.js status --tx 0xSourceTxHash --from-chain base --to-chain arbitrum
 ```
 
 ## Tests
@@ -183,7 +172,7 @@ The suite includes unit tests, live read-only quote and unsigned-build checks ag
 
 ## Disclaimer
 
-SwapRoute is software, not a broker or custodian. Quotes are estimates from third-party APIs and can change before execution. Review every unsigned payload before signing. Nothing here is financial advice.
+SwapRoute is software, not a broker or custodian. It is fully non-custodial: private keys stay in your wallet, and transactions are returned unsigned. Self-custody, use at your own risk: there is no custody and no loss coverage. Quotes are estimates from third-party APIs and can change before execution. Review every unsigned payload before signing. Nothing here is financial advice.
 
 ## Funding metadata
 
